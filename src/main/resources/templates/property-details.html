@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+<head th:replace="~{fragments :: head}"></head>
+
+<body class="d-flex flex-column h-100">
+
+<!-- Navbar Fragment -->
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<div class="container my-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/properties}" th:text="#{nav.properties}">Properties</a></li>
+            <li class="breadcrumb-item active" th:text="${property.title}">Property</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <!-- Image -->
+                <img th:src="${property.imageUrl != null && !property.imageUrl.isEmpty()}
+                                 ? ${property.imageUrl}
+                                 : 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800'"
+                     class="card-img-top"
+                     style="max-height: 400px; object-fit: cover;"
+                     th:alt="${property.title}">
+
+                <div class="card-body">
+                    <!-- Title & Status -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h2 class="card-title mb-0" th:text="${property.title}">Modern Loft Downtown</h2>
+                        <div>
+                            <span th:if="${property.luxury}"
+                                  class="badge bg-warning text-dark fs-6 me-2">
+                                <i class="bi bi-star-fill"></i> LUXURY
+                            </span>
+                            <span th:if="${property.available}"
+                                  class="badge bg-success fs-6"
+                                  th:text="#{properties.status.available}">Available</span>
+                            <span th:unless="${property.available}"
+                                  class="badge bg-danger fs-6"
+                                  th:text="#{properties.status.sold}">Sold</span>
+                        </div>
+                    </div>
+
+                    <!-- Price -->
+                    <h3 class="text-primary mb-4">
+                        <i class="bi bi-currency-euro"></i>
+                        <span th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 2, 'POINT')}">450,000.00</span>
+                    </h3>
+
+                    <!-- Luxury Features (only show if luxury property) -->
+                    <div th:if="${property.luxury}" class="alert alert-warning mb-4">
+                        <h5 class="alert-heading">
+                            <i class="bi bi-gem me-2"></i>Luxury Features
+                        </h5>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6" th:if="${property.hasPool}">
+                                <i class="bi bi-water text-primary"></i> Swimming Pool
+                            </div>
+                            <div class="col-md-6" th:if="${property.hasSpa}">
+                                <i class="bi bi-droplet text-primary"></i> Private Spa
+                            </div>
+                            <div class="col-md-6" th:if="${property.hasGym}">
+                                <i class="bi bi-heart-pulse text-primary"></i> Fitness Center
+                            </div>
+                            <div class="col-md-6" th:if="${property.conciergeService}">
+                                <i class="bi bi-person-badge text-primary"></i> Concierge Service
+                            </div>
+                            <div class="col-md-6" th:if="${property.viewType != null}">
+                                <i class="bi bi-eye text-primary"></i>
+                                <span th:text="${property.viewType}">Ocean View</span>
+                            </div>
+                            <div class="col-md-6" th:if="${property.numParkingSpots != null}">
+                                <i class="bi bi-car-front text-primary"></i>
+                                <span th:text="${property.numParkingSpots} + ' Parking Spots'">3 Parking Spots</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Related Agents -->
+                    <div class="mb-4">
+                        <h4>
+                            <i class="bi bi-person-badge text-primary me-2"></i>
+                            <span>Responsible Agents</span>
+                        </h4>
+
+                        <ul class="list-group mt-2" th:if="${agents != null and !#lists.isEmpty(agents)}">
+                            <li class="list-group-item d-flex align-items-center"
+                                th:each="agent : ${agents}">
+                                <i class="bi bi-person-circle me-2 text-primary"></i>
+                                <a th:href="@{/agents/{id}(id=${agent.id})}"
+                                   th:text="${agent.name}">Agent Name</a>
+                                <span class="badge bg-info ms-2"
+                                      th:text="${agent.agentType}">SALES</span>
+                            </li>
+                        </ul>
+                        <div th:if="${agents == null or #lists.isEmpty(agents)}"
+                             class="alert alert-secondary mt-2">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <span>No agents linked to this property yet.</span>
+                        </div>
+                    </div>
+
+                    <!-- Details Grid -->
+                    <div class="row g-3">
+                        <!-- Interested Buyers (TABLE WITH THIRD ENTITY) -->
+                        <div class="col-12">
+                            <h4 class="mt-2">Interested Buyers</h4>
+                            <table class="table table-striped"
+                                   th:if="${buyers != null and !#lists.isEmpty(buyers)}">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Avg Spending</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="buyer : ${buyers}">
+                                    <td th:text="${buyer.id}">1</td>
+                                    <td>
+                                        <a th:href="@{/buyers/{id}(id=${buyer.id})}"
+                                           th:text="${buyer.name}">John</a>
+                                    </td>
+                                    <td th:text="${buyer.buyerType}">INVESTOR</td>
+                                    <td>
+                                        <i class="bi bi-currency-euro"></i>
+                                        <span th:text="${#numbers.formatDecimal(buyer.avgSpending, 0, 'COMMA', 2, 'POINT')}">
+                                            350000.00
+                                        </span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <div th:if="${buyers == null or #lists.isEmpty(buyers)}"
+                                 class="alert alert-secondary mt-2">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <span>No buyers linked to this property yet.</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded">
+                                <i class="bi bi-rulers text-primary fs-3 me-3"></i>
+                                <div>
+                                    <small class="text-muted" th:text="#{properties.table.size}">Size</small>
+                                    <div class="fw-bold" th:text="${property.sizeSqM + ' m²'}">85 m²</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded">
+                                <i class="bi bi-tag text-primary fs-3 me-3"></i>
+                                <div>
+                                    <small class="text-muted" th:text="#{properties.table.type}">Type</small>
+                                    <div class="fw-bold" th:text="#{|property.type.${property.propertyType}|}">
+                                        APARTMENT
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded">
+                                <i class="bi bi-calendar text-primary fs-3 me-3"></i>
+                                <div>
+                                    <small class="text-muted" th:text="#{properties.table.date}">Listed</small>
+                                    <div class="fw-bold"
+                                         th:text="${#temporals.format(property.listingDate, 'dd MMM yyyy')}">
+                                        15 Jan 2024
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded">
+                                <i class="bi bi-hash text-primary fs-3 me-3"></i>
+                                <div>
+                                    <small class="text-muted">ID</small>
+                                    <div class="fw-bold" th:text="${property.id}">1</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Back Button -->
+                    <div class="mt-4">
+                        <a th:href="@{/properties}" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            <span th:text="#{common.back}">Back to Properties</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar (only on large screens) -->
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        <span th:text="#{properties.sidebar.title}">Property Information</span>
+                    </h5>
+                    <p class="card-text text-muted" th:text="#{properties.sidebar.text}">
+                        This property is managed by our professional agents. Contact us for more information.
+                    </p>
+                    <div class="d-grid">
+                        <a href="#" class="btn btn-primary">
+                            <i class="bi bi-telephone me-2"></i>
+                            <span th:text="#{properties.sidebar.contact}">Contact Agent</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm bg-warning bg-opacity-10">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-star-fill text-warning me-2"></i>
+                        Premium Feature
+                    </h6>
+                    <p class="card-text small">This additional information panel is only visible on large displays!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer th:replace="fragments :: footer"></footer>
+
+<!-- Scripts -->
+<th:block th:replace="fragments :: scripts"></th:block>
+
+</body>
+</html>

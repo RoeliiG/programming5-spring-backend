@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+<head th:replace="~{fragments :: head}"></head>
+
+<body class="d-flex flex-column h-100">
+
+<!-- Navbar Fragment -->
+<nav th:replace="fragments :: navbar"></nav>
+
+<div class="container my-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/buyers}">Buyers</a></li>
+            <li class="breadcrumb-item active" th:text="${buyer.name}">Buyer</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Buyer Photo -->
+                        <div class="col-md-4 text-center mb-3">
+                            <img th:src="${buyer.profilePicUrl != null && !buyer.profilePicUrl.isEmpty()}
+                                             ? ${buyer.profilePicUrl}
+                                             : 'https://ui-avatars.com/api/?name=' + ${buyer.name} + '&size=300&background=ffc107&color=000'"
+                                 class="img-fluid rounded-circle shadow"
+                                 style="max-width: 200px;"
+                                 th:alt="${buyer.name}"/>
+                        </div>
+
+                        <!-- Buyer Info -->
+                        <div class="col-md-8">
+                            <h2 class="mb-1" th:text="${buyer.name}">John Williams</h2>
+
+                            <p class="text-muted mb-2">
+                                <span class="badge bg-info fs-6" th:text="${buyer.buyerType}">INDIVIDUAL</span>
+                            </p>
+
+                            <div class="row g-3 mt-3">
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                                        <i class="bi bi-calendar-date text-warning fs-3 me-3"></i>
+                                        <div>
+                                            <small class="text-muted">Birth date</small>
+                                            <div class="fw-bold"
+                                                 th:text="${#temporals.format(buyer.birthDate, 'dd MMM yyyy')}">
+                                                12 Apr 1985
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                                        <i class="bi bi-basket text-warning fs-3 me-3"></i>
+                                        <div>
+                                            <small class="text-muted">Total purchases</small>
+                                            <div class="fw-bold" th:text="${buyer.totalPurchases}">3</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                                        <i class="bi bi-currency-euro text-warning fs-3 me-3"></i>
+                                        <div>
+                                            <small class="text-muted">Average spending</small>
+                                            <div class="fw-bold">
+                                                <span th:text="${#numbers.formatDecimal(buyer.avgSpending, 0, 'COMMA', 0, 'POINT')}">
+                                                    350000
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                                        <i class="bi bi-envelope-open text-warning fs-3 me-3"></i>
+                                        <div>
+                                            <small class="text-muted">Newsletter</small>
+                                            <div class="fw-bold">
+                                                <span th:if="${buyer.subscribedToNewsletter}">Subscribed</span>
+                                                <span th:unless="${buyer.subscribedToNewsletter}">Not subscribed</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                                        <i class="bi bi-hash text-warning fs-3 me-3"></i>
+                                        <div>
+                                            <small class="text-muted">ID</small>
+                                            <div class="fw-bold" th:text="${buyer.id}">1</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Related Properties -->
+                    <div class="mt-4">
+                        <h4>
+                            <i class="bi bi-building text-warning me-2"></i>
+                            Related Properties
+                        </h4>
+
+                        <table class="table table-striped mt-2"
+                               th:if="${properties != null and !#lists.isEmpty(properties)}">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Price</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="property : ${properties}">
+                                <td th:text="${property.id}">1</td>
+                                <td>
+                                    <a th:href="@{/properties/{id}(id=${property.id})}"
+                                       th:text="${property.title}">Modern Loft</a>
+                                </td>
+                                <td th:text="#{|property.type.${property.propertyType}|}">APARTMENT</td>
+                                <td>
+                                    <i class="bi bi-currency-euro"></i>
+                                    <span th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}">
+                                        450000
+                                    </span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+
+                        <div th:if="${properties == null or #lists.isEmpty(properties)}"
+                             class="alert alert-secondary mt-2">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <span>No properties linked to this buyer yet.</span>
+                        </div>
+                    </div>
+
+                    <!-- Back / Delete -->
+                    <div class="mt-4 d-flex gap-2">
+                        <a th:href="@{/buyers}" class="btn btn-outline-warning">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Back to Buyers
+                        </a>
+
+                        <form th:action="@{|/buyers/${buyer.id}/delete|}" method="post"
+                              onsubmit="return confirm('Delete this buyer?');">
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-trash me-2"></i>
+                                Delete Buyer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-info-circle text-warning me-2"></i>
+                        Buyer Information
+                    </h5>
+                    <p class="card-text text-muted">
+                        This buyer is part of your customer base. You can view their related properties and spending.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer th:replace="fragments :: footer"></footer>
+
+<!-- Scripts -->
+<th:block th:replace="fragments :: scripts"></th:block>
+
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+<head th:replace="~{fragments :: head}">
+    <title>Agent Profile</title>
+</head>
+<body class="d-flex flex-column h-100">
+
+<!-- Navbar Fragment -->
+<nav th:replace="fragments :: navbar"></nav>
+
+<div class="container my-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/agents}" th:text="#{nav.agents}">Agents</a></li>
+            <li class="breadcrumb-item active" th:text="${agent.name}">Agent</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Profile Photo -->
+                        <div class="col-md-4 text-center mb-3">
+                            <img th:src="${agent.photoUrl != null && !agent.photoUrl.isEmpty()}
+                                             ? ${agent.photoUrl}
+                                             : 'https://ui-avatars.com/api/?name=' + ${agent.name} + '&size=300&background=198754&color=fff'"
+                                 class="img-fluid rounded-circle shadow"
+                                 style="max-width: 200px;"
+                                 th:alt="${agent.name}">
+                        </div>
+
+                        <!-- Agent Info -->
+                        <div class="col-md-8">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h2 class="mb-1" th:text="${agent.name}">Sarah Mitchell</h2>
+                                    <p class="text-muted mb-2">
+                                        <span class="badge bg-info fs-6" th:text="${agent.agentType}">SALES</span>
+                                        <span th:if="${agent.active}"
+                                              class="badge bg-success fs-6 ms-2"
+                                              th:text="#{agents.status.active}">Active</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Rating -->
+                            <div class="mb-3">
+                                    <span class="text-warning fs-5">
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i th:class="${agent.rating >= 4.5} ? 'bi bi-star-fill' : 'bi bi-star-half'"></i>
+                                    </span>
+                                <span class="fw-bold ms-2" th:text="${#numbers.formatDecimal(agent.rating, 0, 1) + '/5.0'}">4.8/5.0</span>
+                            </div>
+
+                            <!-- Details Grid -->
+                            <div class="row g-3 mt-3">
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                                        <i class="bi bi-briefcase text-success fs-3 me-3"></i>
+                                        <div>
+                                            <small class="text-muted" th:text="#{agents.table.experience}">Experience</small>
+                                            <div class="fw-bold" th:text="|${agent.yearsExperience} #{common.years}|">10 years</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                                        <i class="bi bi-calendar-check text-success fs-3 me-3"></i>
+                                        <div>
+                                            <small class="text-muted" th:text="#{agents.table.hireDate}">Hire Date</small>
+                                            <div class="fw-bold" th:text="${#temporals.format(agent.hireDate, 'dd MMM yyyy')}">10 Mar 2015</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                                        <i class="bi bi-hash text-success fs-3 me-3"></i>
+                                        <div>
+                                            <small class="text-muted">ID</small>
+                                            <div class="fw-bold" th:text="${agent.id}">1</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assigned Properties (RELATED ENTITIES) -->
+                    <div class="mt-4">
+                        <h4>
+                            <i class="bi bi-building text-success me-2"></i>
+                            <span>Assigned Properties</span>
+                        </h4>
+
+                        <div th:if="${properties != null and !#lists.isEmpty(properties)}">
+                            <table class="table table-striped mt-2">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th th:text="#{properties.table.title}">Title</th>
+                                    <th th:text="#{properties.table.type}">Type</th>
+                                    <th th:text="#{properties.table.price}">Price</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="property : ${properties}">
+                                    <td th:text="${property.id}">1</td>
+                                    <td>
+                                        <a th:href="@{/properties/{id}(id=${property.id})}"
+                                           th:text="${property.title}">Modern Loft</a>
+                                    </td>
+                                    <td th:text="#{|property.type..${property.propertyType}|}">APARTMENT</td>
+                                    <td>
+                                        <i class="bi bi-currency-euro"></i>
+                                        <span th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}">450000</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div th:if="${properties == null or #lists.isEmpty(properties)}"
+                             class="alert alert-secondary mt-2">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <span>No properties assigned to this agent yet.</span>
+                        </div>
+                    </div>
+
+                    <!-- Back Button -->
+                    <div class="mt-4">
+                        <a th:href="@{/agents}" class="btn btn-outline-success">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            <span th:text="#{common.backToAgents}">Back to Agents</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar (only on large screens) -->
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-telephone text-success me-2"></i>
+                        <span th:text="#{agents.sidebar.title}">Contact Agent</span>
+                    </h5>
+                    <p class="card-text text-muted" th:text="#{agents.sidebar.text}">
+                        Get in touch with this agent for property inquiries.
+                    </p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success">
+                            <i class="bi bi-telephone me-2"></i>
+                            <span th:text="#{agents.sidebar.call}">Call Now</span>
+                        </button>
+                        <button class="btn btn-outline-success">
+                            <i class="bi bi-envelope me-2"></i>
+                            <span th:text="#{agents.sidebar.email}">Send Email</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm bg-success bg-opacity-10">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-award-fill text-success me-2"></i>
+                        Large Screen Bonus
+                    </h6>
+                    <p class="card-text small">This panel appears only on large displays (≥992px wide)!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer th:replace="fragments :: footer"></footer>
+
+<!-- Scripts -->
+<th:block th:replace="fragments :: scripts"></th:block>
+
+</body>
+</html>

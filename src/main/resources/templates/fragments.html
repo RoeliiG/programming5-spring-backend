@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Real Estate</title>
+
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.min.css}">
+
+    <link rel="stylesheet" th:href="@{/css/custom.css}">
+</head>
+<body>
+
+<nav th:fragment="navbar"
+     class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
+            <i class="bi bi-house-door-fill me-2 fs-4"></i>
+            <span class="fw-bold" th:text="#{nav.brand}">RealEstate Pro</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                <!-- Properties -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/properties}">
+                        <i class="bi bi-building me-1"></i>
+                        <span th:text="#{nav.properties}">Properties</span>
+                    </a>
+                </li>
+
+                <!-- Agents -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/agents}">
+                        <i class="bi bi-people me-1"></i>
+                        <span th:text="#{nav.agents}">Agents</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class ="nav-link" th:href="@{/buyers}">
+                        <i class="bi bi-people me-1"></i>
+                        <span th:text = "#{nav.buyers}">View Buyers</span>
+                    </a>
+                </li>
+
+
+                <!-- Add New Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       id="addNewDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        <i class="bi bi-plus-circle me-1"></i>
+                        <span th:text="#{nav.add}">Add New</span>
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="addNewDropdown">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/properties/add}">
+                                <i class="bi bi-building-add me-2"></i>
+                                <span th:text="#{nav.addProperty}">Add Property</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/agents/add}">
+                                <i class="bi bi-person-plus me-2"></i>
+                                <span th:text="#{nav.addAgent}">Add Agent</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+
+            <!-- Language Switcher -->
+            <div class="d-flex gap-2">
+                <a th:href="@{/(lang='en')}"
+                   class="btn btn-sm btn-outline-light" title="English">
+                    EN
+                </a>
+                <a th:href="@{/(lang='nl')}"
+                   class="btn btn-sm btn-outline-light" title="Nederlands">
+                     NL
+                </a>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="footer mt-auto py-4 bg-dark text-white">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <h5 class="text-uppercase mb-3">
+                    <i class="bi bi-house-door-fill me-2"></i>
+                    <span th:text="#{footer.about}">About Us</span>
+                </h5>
+                <p class="text-white-50" th:text="#{footer.description}">
+                    Your trusted partner in real estate. We help you find your dream property.
+                </p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h5 class="text-uppercase mb-3" th:text="#{footer.quickLinks}">Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a th:href="@{/properties}" class="text-white-50 text-decoration-none"
+                           th:text="#{nav.properties}">Properties</a></li>
+                    <li><a th:href="@{/agents}" class="text-white-50 text-decoration-none"
+                           th:text="#{nav.agents}">Agents</a></li>
+                    <li><a th:href="@{/properties/add}" class="text-white-50 text-decoration-none"
+                           th:text="#{nav.addProperty}">Add Property</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h5 class="text-uppercase mb-3" th:text="#{footer.contact}">Contact</h5>
+                <p class="text-white-50">
+                    <i class="bi bi-geo-alt-fill me-2"></i>Antwerp, Belgium<br>
+                    <i class="bi bi-envelope-fill me-2"></i>info@realestate.com<br>
+                    <i class="bi bi-telephone-fill me-2"></i>+32 486 769 144
+                </p>
+                <div class="d-none d-lg-block mt-3">
+                    <p class="text-white-50 small fst-italic">
+                        <i class="bi bi-star-fill text-warning me-1"></i>
+                        <span th:text="#{footer.premium}">
+                            Premium service available for large displays
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <hr class="bg-white">
+        <div class="text-center text-white-50">
+            <p class="mb-0">
+                © 2025 RealEstate Pro.
+                <span th:text="#{footer.rights}">All rights reserved.</span>
+            </p>
+        </div>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</th:block>
+
+
+</body>
+</html>

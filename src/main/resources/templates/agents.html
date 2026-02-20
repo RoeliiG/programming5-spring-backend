@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+<head th:replace="~{fragments :: head}"></head>
+
+<body class="d-flex flex-column h-100">
+
+<!-- Navbar Fragment -->
+<nav th:replace="fragments :: navbar"></nav>
+
+<div class="container my-4">
+    <h1 class="mb-4">
+        <i class="bi bi-people text-success me-2"></i>
+        <span th:text="#{agents.title}">All Agents</span>
+    </h1>
+
+    <!-- Filter Section -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">
+                <i class="bi bi-funnel me-2"></i>
+                <span th:text="#{agents.filter.title}">Filter Agents</span>
+            </h5>
+            <form th:action="@{/agents}" method="get" class="row g-3">
+                <div class="col-md-5">
+                    <label for="name" class="form-label" th:text="#{agents.filter.nameOptional}">Name (optional)</label>
+                    <input type="text"
+                           name="name"
+                           id="name"
+                           class="form-control"
+                           th:placeholder="#{agents.filter.nameOptional}"
+                           th:value="${searchName}">
+                </div>
+                <div class="col-md-5">
+                    <label for="minExperience" class="form-label" th:text="#{agents.filter.experienceOptional}">Min Experience (optional)</label>
+                    <input type="number"
+                           name="minExperience"
+                           id="minExperience"
+                           class="form-control"
+                           th:placeholder="#{agents.filter.experienceOptional}"
+                           th:value="${searchExperience}">
+                </div>
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-success flex-grow-1">
+                        <i class="bi bi-search me-2"></i>
+                        <span class="d-none d-md-inline" th:text="#{agents.filter.apply}">Filter</span>
+                    </button>
+                    <a th:href="@{/agents}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Agents Cards Grid - Responsive: 1 col mobile, 2 cols tablet, 4 cols desktop -->
+    <div th:if="${agents != null && !agents.isEmpty()}">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
+            <div class="col" th:each="agent : ${agents}">
+                <div class="card h-100 shadow-sm text-center"
+                     th:classappend="${agent.yearsExperience > 10} ? 'border-success' : ''">
+                    <!-- Photo -->
+                    <img th:src="${agent.photoUrl != null && !agent.photoUrl.isEmpty()}
+                                     ? ${agent.photoUrl}
+                                     : 'https://ui-avatars.com/api/?name=' + ${agent.name} + '&size=200&background=0D6EFD&color=fff'"
+                         class="card-img-top rounded-circle mx-auto mt-3"
+                         style="width: 120px; height: 120px; object-fit: cover;"
+                         th:alt="${agent.name}">
+
+                    <!-- Experienced Badge -->
+                    <div th:if="${agent.yearsExperience > 10}"
+                         class="position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-success">
+                                <i class="bi bi-award-fill"></i> Expert
+                            </span>
+                    </div>
+
+                    <div class="card-body d-flex flex-column">
+                        <!-- Name -->
+                        <h5 class="card-title" th:text="${agent.name}">Sarah Mitchell</h5>
+
+                        <!-- Rating -->
+                        <p class="card-text mb-2">
+                                <span class="text-warning">
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i th:class="${agent.rating >= 4.5} ? 'bi bi-star-fill' : 'bi bi-star-half'"></i>
+                                </span>
+                            <span class="fw-bold" th:text="${#numbers.formatDecimal(agent.rating, 0, 1)}">4.8</span>
+                        </p>
+
+                        <!-- Experience -->
+                        <p class="card-text text-muted">
+                            <i class="bi bi-briefcase me-1"></i>
+                            <span th:text="|${agent.yearsExperience} #{common.years}|">10 years</span>
+                        </p>
+
+                        <!-- Type Badge -->
+                        <div class="mb-3">
+                            <span class="badge bg-info" th:text="${agent.agentType}">SALES</span>
+                            <span th:if="${agent.active}"
+                                  class="badge bg-success ms-1"
+                                  th:text="#{agents.status.active}">Active</span>
+                            <span th:unless="${agent.active}"
+                                  class="badge bg-secondary ms-1"
+                                  th:text="#{agents.status.inactive}">Inactive</span>
+                        </div>
+
+                        <!-- View Profile Button -->
+                        <a th:href="@{/agents/{id}(id=${agent.id})}"
+                           class="btn btn-outline-success mt-auto">
+                            <i class="bi bi-person-badge me-2"></i>
+                            <span th:text="#{agents.viewProfile}">View Profile</span>
+                        </a>
+
+                        <form th:action="@{|/agents/${agent.id}/delete|}" method="post" class="mt-2 d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Delete this agent?');">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item Count -->
+        <div class="alert alert-success">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong th:text="#{agents.table.count} + ': ' + ${#lists.size(agents)}">Total: 5</strong>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${agents == null || agents.isEmpty()}"
+         class="text-center py-5">
+        <i class="bi bi-people" style="font-size: 4rem; color: #ccc;"></i>
+        <h3 class="mt-3 text-muted" th:text="#{agents.empty}">No agents found</h3>
+        <a th:href="@{/agents/add}" class="btn btn-success mt-3">
+            <i class="bi bi-person-plus me-2"></i>
+            <span th:text="#{agents.addFirst}">Add Agent</span>
+        </a>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer th:replace="fragments :: footer"></footer>
+
+<!-- Scripts -->
+<th:block th:replace="fragments :: scripts"></th:block>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+<head th:replace="~{fragments :: head}">
+    <title>Database Error</title>
+</head>
+<body class="d-flex flex-column h-100">
+
+<!-- Navbar Fragment -->
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-danger shadow-lg">
+                <div class="card-header bg-danger text-white">
+                    <h2 class="mb-0">
+                        <i class="bi bi-database-exclamation me-2"></i>
+                        Database Error
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <!-- Error Icon -->
+                    <div class="text-center mb-4">
+                        <i class="bi bi-database-x text-danger" style="font-size: 5rem;"></i>
+                    </div>
+
+                    <!-- Error Message -->
+                    <div class="alert alert-danger" role="alert">
+                        <h4 class="alert-heading">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            Database Connection Issue
+                        </h4>
+                        <p class="mb-0" th:text="${errorMessage}">
+                            A database error occurred. Please try again later.
+                        </p>
+                    </div>
+
+                    <!-- Technical Details (Collapsible) -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-header">
+                            <a class="text-decoration-none text-dark d-flex justify-content-between align-items-center"
+                               data-bs-toggle="collapse"
+                               href="#technicalDetails"
+                               role="button"
+                               aria-expanded="false">
+                                <span><i class="bi bi-info-circle me-2"></i>Technical Details</span>
+                                <i class="bi bi-chevron-down"></i>
+                            </a>
+                        </div>
+                        <div class="collapse" id="technicalDetails">
+                            <div class="card-body">
+                                <p><strong>Error Details:</strong></p>
+                                <pre class="bg-white p-3 border rounded" th:text="${technicalDetails}">
+                                    Technical error details will appear here
+                                </pre>
+                                <p class="mb-1"><strong>Request URL:</strong> <code th:text="${requestUrl}">/properties</code></p>
+                                <p class="mb-0"><strong>Timestamp:</strong> <span th:text="${timestamp}">2025-01-01 12:00:00</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- What You Can Do -->
+                    <div class="card border-info mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-lightbulb me-2"></i>
+                                What You Can Do
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="mb-0">
+                                <li>Refresh the page and try again</li>
+                                <li>Go back to the previous page</li>
+                                <li>Return to the home page</li>
+                                <li>Contact support if the problem persists</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 flex-wrap justify-content-center">
+                        <button onclick="window.location.reload();" class="btn btn-primary">
+                            <i class="bi bi-arrow-clockwise me-2"></i>
+                            Refresh Page
+                        </button>
+                        <button onclick="window.history.back();" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Go Back
+                        </button>
+                        <a th:href="@{/}" class="btn btn-success">
+                            <i class="bi bi-house me-2"></i>
+                            Home Page
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer th:replace="fragments :: footer"></footer>
+
+<!-- Scripts -->
+<th:block th:replace="fragments :: scripts"></th:block>
+
+</body>
+</html>

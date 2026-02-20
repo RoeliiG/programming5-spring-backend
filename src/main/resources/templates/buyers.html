@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+<head th:replace="~{fragments :: head}"></head>
+
+<body class="d-flex flex-column h-100">
+
+<!-- Navbar Fragment -->
+<nav th:replace="fragments :: navbar"></nav>
+
+<div class="container my-4">
+    <h1 class="mb-4">
+        <i class="bi bi-person-check text-warning me-2"></i>
+        <span>All Buyers</span>
+    </h1>
+
+    <!-- Buyers Cards Grid -->
+    <div th:if="${buyers != null && !buyers.isEmpty()}">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
+            <div class="col" th:each="buyer : ${buyers}">
+                <div class="card h-100 shadow-sm text-center">
+                    <!-- Avatar -->
+                    <img th:src="${buyer.profilePicUrl != null && !buyer.profilePicUrl.isEmpty()}
+                                     ? ${buyer.profilePicUrl}
+                                     : 'https://ui-avatars.com/api/?name=' + ${buyer.name} + '&size=200&background=ffc107&color=000'"
+                         class="card-img-top rounded-circle mx-auto mt-3"
+                         style="width: 120px; height: 120px; object-fit: cover;"
+                         th:alt="${buyer.name}"/>
+
+                    <div class="card-body d-flex flex-column">
+                        <!-- Name -->
+                        <h5 class="card-title" th:text="${buyer.name}">John Williams</h5>
+
+                        <!-- Type -->
+                        <p class="card-text mb-1">
+                            <span class="badge bg-info" th:text="${buyer.buyerType}">INDIVIDUAL</span>
+                        </p>
+
+                        <!-- Avg Spending -->
+                        <p class="card-text text-muted mb-1">
+                            <i class="bi bi-currency-euro me-1"></i>
+                            <span th:text="${#numbers.formatDecimal(buyer.avgSpending, 0, 'COMMA', 0, 'POINT')}">
+                                350000
+                            </span>
+                        </p>
+
+                        <!-- Newsletter -->
+                        <p class="card-text mb-3">
+                            <span th:if="${buyer.subscribedToNewsletter}"
+                                  class="badge bg-success">
+                                Subscribed
+                            </span>
+                            <span th:unless="${buyer.subscribedToNewsletter}"
+                                  class="badge bg-secondary">
+                                Not subscribed
+                            </span>
+                        </p>
+
+                        <!-- View Details -->
+                        <a th:href="@{/buyers/{id}(id=${buyer.id})}"
+                           class="btn btn-outline-warning mt-auto">
+                            <i class="bi bi-person-lines-fill me-2"></i>
+                            View Details
+                        </a>
+
+                        <!-- Delete Buyer -->
+                        <form th:action="@{|/buyers/${buyer.id}/delete|}" method="post"
+                              class="mt-2 d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Delete this buyer?');">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item Count -->
+        <div class="alert alert-warning">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong th:text="'Total buyers: ' + ${#lists.size(buyers)}">Total: 10</strong>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${buyers == null || buyers.isEmpty()}"
+         class="text-center py-5">
+        <i class="bi bi-person-x" style="font-size: 4rem; color: #ccc;"></i>
+        <h3 class="mt-3 text-muted">No buyers found</h3>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer th:replace="fragments :: footer"></footer>
+
+<!-- Scripts -->
+<th:block th:replace="fragments :: scripts"></th:block>
+
+</body>
+</html>

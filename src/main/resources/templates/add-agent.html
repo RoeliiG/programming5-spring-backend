@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+<head th:replace="~{fragments :: head}"></head>
+
+<body class="d-flex flex-column h-100">
+
+<!-- Navbar -->
+<nav th:replace="fragments :: navbar"></nav>
+
+<div class="container my-4">
+    <h1 class="mb-4">
+        <i class="bi bi-person-plus text-success me-2"></i>
+        <span th:text="#{addAgent.title}">Add New Agent</span>
+    </h1>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <!-- ViewModel: AgentViewModel -->
+                    <form th:action="@{/agents/add}"
+                          method="post"
+                          th:object="${agent}"
+                          class="needs-validation"
+                          novalidate>
+
+                        <div class="row g-3">
+                            <!-- Type -->
+                            <div class="col-md-6">
+                                <label for="agentType" class="form-label" th:text="#{addAgent.form.type}">Type</label>
+                                <select class="form-select"
+                                        id="agentType"
+                                        th:field="*{agentType}"
+                                        required>
+                                    <option value="" th:text="#{common.select}">-- Select --</option>
+                                    <option th:each="type : ${agentTypes}"
+                                            th:value="${type}"
+                                            th:text="${type}">
+                                    </option>
+                                </select>
+                                <!-- Bean Validation error -->
+                                <div class="text-danger mt-1"
+                                     th:if="${#fields.hasErrors('agentType')}"
+                                     th:errors="*{agentType}">
+                                    Type error
+                                </div>
+                                <!-- HTML5/Bootstrap error -->
+                                <div class="invalid-feedback" th:text="#{validation.select}">
+                                    Please select a type.
+                                </div>
+                            </div>
+
+                            <!-- Name -->
+                            <div class="col-12">
+                                <label for="name" class="form-label" th:text="#{addAgent.form.name}">Name</label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="name"
+                                       th:field="*{name}"
+                                       required
+                                       minlength="2">
+                                <!-- Bean Validation error -->
+                                <div class="text-danger mt-1"
+                                     th:if="${#fields.hasErrors('name')}"
+                                     th:errors="*{name}">
+                                    Name error
+                                </div>
+                                <!-- HTML5/Bootstrap error -->
+                                <div class="invalid-feedback" th:text="#{validation.nameMin}">
+                                    Name must be at least 2 characters.
+                                </div>
+                            </div>
+
+                            <!-- Hire Date -->
+                            <div class="col-md-6">
+                                <label for="hireDate" class="form-label" th:text="#{addAgent.form.hireDate}">Hire Date</label>
+                                <input type="date"
+                                       class="form-control"
+                                       id="hireDate"
+                                       th:field="*{hireDate}"
+                                       required>
+                                <!-- Bean Validation error -->
+                                <div class="text-danger mt-1"
+                                     th:if="${#fields.hasErrors('hireDate')}"
+                                     th:errors="*{hireDate}">
+                                    Hire date error
+                                </div>
+                                <!-- HTML5/Bootstrap error -->
+                                <div class="invalid-feedback" th:text="#{validation.required}">
+                                    This field is required.
+                                </div>
+                            </div>
+
+                            <!-- Years Experience -->
+                            <div class="col-md-6">
+                                <label for="yearsExperience" class="form-label" th:text="#{addAgent.form.experience}">Years Experience</label>
+                                <input type="number"
+                                       class="form-control"
+                                       id="yearsExperience"
+                                       th:field="*{yearsExperience}"
+                                       required
+                                       min="0"
+                                       max="50">
+                                <!-- Bean Validation error -->
+                                <div class="text-danger mt-1"
+                                     th:if="${#fields.hasErrors('yearsExperience')}"
+                                     th:errors="*{yearsExperience}">
+                                    Experience error
+                                </div>
+                                <!-- HTML5/Bootstrap error -->
+                                <div class="invalid-feedback" th:text="#{validation.experienceRange}">
+                                    Experience must be between 0 and 50 years.
+                                </div>
+                            </div>
+
+                            <!-- Rating -->
+                            <div class="col-md-6">
+                                <label for="rating" class="form-label" th:text="#{addAgent.form.rating} + ' (0-5)'">Rating (0-5)</label>
+                                <input type="number"
+                                       class="form-control"
+                                       id="rating"
+                                       th:field="*{rating}"
+                                       step="0.1"
+                                       min="0"
+                                       max="5"
+                                       required>
+                                <!-- Bean Validation error -->
+                                <div class="text-danger mt-1"
+                                     th:if="${#fields.hasErrors('rating')}"
+                                     th:errors="*{rating}">
+                                    Rating error
+                                </div>
+                                <!-- HTML5/Bootstrap error -->
+                                <div class="invalid-feedback" th:text="#{validation.ratingRange}">
+                                    Rating must be between 0 and 5.
+                                </div>
+                            </div>
+
+                            <!-- Photo URL -->
+                            <div class="col-md-6">
+                                <label for="photoUrl" class="form-label" th:text="#{addAgent.form.photoUrl}">Photo URL</label>
+                                <input type="url"
+                                       class="form-control"
+                                       id="photoUrl"
+                                       th:field="*{photoUrl}"
+                                       placeholder="https://example.com/photo.jpg">
+                                <!-- Bean Validation error -->
+                                <div class="text-danger mt-1"
+                                     th:if="${#fields.hasErrors('photoUrl')}"
+                                     th:errors="*{photoUrl}">
+                                    Photo URL error
+                                </div>
+                                <!-- HTML5/Bootstrap error -->
+                                <div class="invalid-feedback" th:text="#{validation.urlFormat}">
+                                    Please enter a valid URL.
+                                </div>
+                            </div>
+
+                            <!-- Active Checkbox -->
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           id="active"
+                                           th:field="*{active}">
+                                    <label class="form-check-label" for="active" th:text="#{addAgent.form.active}">
+                                        Currently active
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="bi bi-save me-2"></i>
+                                    <span th:text="#{addAgent.form.submit}">Save Agent</span>
+                                </button>
+                                <a th:href="@{/agents}" class="btn btn-outline-secondary btn-lg ms-2">
+                                    <i class="bi bi-x-circle me-2"></i>
+                                    <span th:text="#{common.cancel}">Cancel</span>
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="fragments :: footer"></footer>
+
+<th:block th:replace="fragments :: scripts"></th:block>
+
+<!-- Client-side validation script -->
+<script>
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+</script>
+
+</body>
+</html>

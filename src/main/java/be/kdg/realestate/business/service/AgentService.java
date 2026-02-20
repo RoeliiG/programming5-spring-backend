@@ -1,0 +1,20 @@
+package be.kdg.realestate.business.service;
+
+import be.kdg.realestate.business.domain.Agent;
+
+import java.util.List;
+
+public interface AgentService {
+
+    List<Agent> getAllAgents();
+
+    Agent getAgentById(int id);
+
+    List<Agent> findAgentsByFilters(String namePart, Integer minExperience);
+
+    void saveAgent(Agent agent);
+
+    List<Agent> getAgentsByPropertyId(int propertyId);
+
+    void deleteAgent(int id);
+}
