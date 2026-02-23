@@ -3,7 +3,7 @@ package be.kdg.realestate.business.service;
 import be.kdg.realestate.business.domain.Buyer;
 import be.kdg.realestate.exception.RealEstateException;
 import be.kdg.realestate.exception.ResourceNotFoundException;
-import be.kdg.realestate.repository.BuyerJpaRepository;
+import be.kdg.realestate.repository.BuyerRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,26 +17,35 @@ public class BuyerServiceImpl implements BuyerService {
 
     private static final Logger logger = LoggerFactory.getLogger(BuyerServiceImpl.class);
 
-    private final BuyerJpaRepository buyerRepository;
+    private final BuyerRepository buyerRepository;
 
     @Autowired
-    public BuyerServiceImpl(BuyerJpaRepository buyerRepository) {
+    public BuyerServiceImpl(BuyerRepository buyerRepository) {
         this.buyerRepository = buyerRepository;
-        logger.info("BuyerServiceImpl initialized with repository: {}",
-                buyerRepository.getClass().getSimpleName());
+        logger.info("BuyerServiceImpl initialized");
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Buyer> getAllBuyers() {
         return buyerRepository.findAll();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Buyer getBuyerById(int id) {
-        return buyerRepository.findById(id).orElse(null);
+        return buyerRepository.findById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Buyer> getBuyersByPropertyId(int propertyId) {
+        logger.debug("Fetching buyers for property ID: {}", propertyId);
+        return buyerRepository.findByPropertyId(propertyId);
+    }
+
+    @Override
+    @Transactional
     public void saveBuyer(Buyer buyer) {
         buyerRepository.save(buyer);
     }
@@ -44,19 +53,20 @@ public class BuyerServiceImpl implements BuyerService {
     @Override
     @Transactional
     public void deleteBuyer(int id) {
-        Buyer buyer = buyerRepository.findById(id).orElse(null);
-        if (buyer == null) {
-            logger.warn("Cannot delete - Buyer with ID {} not found", id);
-            throw new ResourceNotFoundException("Buyer", id);
-        }
+        // JOIN FETCH loads buyers with its property links in one query
+        Buyer buyer = buyerRepository.findByIdWithProperties(id)
+                .orElseThrow(() -> {
+                    logger.warn("Cannot delete - Buyer with ID {} not found", id);
+                    return new ResourceNotFoundException("Buyer", id);
+                });
 
-        if (!buyer.getProperties().isEmpty()) {
+        if (!buyer.getPropertyBuyers().isEmpty()) {
             logger.warn("Cannot delete buyer {} - has {} associated properties",
-                    id, buyer.getProperties().size());
+                    id, buyer.getPropertyBuyers().size());
             throw new RealEstateException(
                     String.format("Cannot delete buyer '%s' - they are associated with %d properties. " +
                                     "Please remove property associations first.",
-                            buyer.getName(), buyer.getProperties().size()),
+                            buyer.getName(), buyer.getPropertyBuyers().size()),
                     "BUYER_HAS_PROPERTIES");
         }
 

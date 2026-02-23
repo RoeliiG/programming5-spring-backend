@@ -1,11 +1,14 @@
 package be.kdg.realestate.business.domain;
 
+import be.kdg.realestate.business.domain.JoinTables.PropertyBuyer;
+import be.kdg.realestate.business.domain.JoinTables.PropertyBuyerId;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "buyers")
@@ -37,9 +40,9 @@ public class Buyer {
     @Column(name = "profile_pic_url", length = 500)
     private String profilePicUrl;
 
-    // Many to Many relationship with Property (inverse side)
-    @ManyToMany(mappedBy = "buyers", fetch = FetchType.LAZY)
-    private List<Property> properties = new ArrayList<>();
+    // property-buyers links are managed from the Property side
+    @OneToMany(mappedBy = "buyer", fetch = FetchType.LAZY)
+    private List<PropertyBuyer> propertyBuyers = new ArrayList<>();
 
     public Buyer() {
     }
@@ -54,7 +57,6 @@ public class Buyer {
         this.buyerType = buyerType;
         this.isSubscribedToNewsletter = isSubscribedToNewsletter;
         this.profilePicUrl = profilePicUrl;
-        this.properties = new ArrayList<>();
     }
 
     public int getId() {
@@ -89,20 +91,12 @@ public class Buyer {
         return profilePicUrl;
     }
 
+    public List<PropertyBuyer> getPropertyBuyers() { return propertyBuyers; }
+
     public List<Property> getProperties() {
-        return properties;
-    }
-
-    public void addProperty(Property property) {
-        if (!this.properties.contains(property)) {
-            this.properties.add(property);
-        }
-    }
-
-    public void removeProperty(Property property) {
-        if (this.properties.contains(property)) {
-            this.properties.remove(property);
-        }
+        return propertyBuyers.stream()
+                .map(PropertyBuyer::getProperty)
+                .collect(Collectors.toList());
     }
 
     @Override

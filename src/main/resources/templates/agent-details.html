@@ -6,7 +6,7 @@
 <body class="d-flex flex-column h-100">
 
 <!-- Navbar Fragment -->
-<nav th:replace="fragments :: navbar"></nav>
+<nav th:replace="~{fragments :: navbar}"></nav>
 
 <div class="container my-4">
     <!-- Breadcrumb -->
@@ -182,10 +182,10 @@
 </div>
 
 <!-- Footer -->
-<footer th:replace="fragments :: footer"></footer>
+<footer th:replace="~{fragments :: footer}"></footer>
 
 <!-- Scripts -->
-<th:block th:replace="fragments :: scripts"></th:block>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
 
 </body>
 </html>

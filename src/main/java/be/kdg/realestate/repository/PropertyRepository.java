@@ -4,6 +4,7 @@ import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.domain.PropertyType;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface PropertyRepository {
 
@@ -11,7 +12,17 @@ public interface PropertyRepository {
 
     List<Property> findByType(PropertyType type);
 
+    List<Property> findAvailableLuxuryProperties();
+
+    List<Property> findByPriceGreaterThanAndAvailableTrue(double minPrice);
+
+    List<Property> findByPropertyTypeAndAvailableTrue(PropertyType type);
+
+    List<Property> findByPriceRange(double minPrice, double maxPrice);
+
     Property findById(int id);
+
+    Optional<Property> findByIdWithBuyers(int id);
 
     void save(Property property);
 

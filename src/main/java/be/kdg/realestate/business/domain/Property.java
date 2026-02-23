@@ -1,11 +1,14 @@
 package be.kdg.realestate.business.domain;
 
+import be.kdg.realestate.business.domain.JoinTables.PropertyAgent;
+import be.kdg.realestate.business.domain.JoinTables.PropertyBuyer;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "properties")
@@ -40,25 +43,18 @@ public class Property {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
-    //Many to many relationships with Agents
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "property_agents",
-            joinColumns = @JoinColumn(name = "property_id"),
-            inverseJoinColumns = @JoinColumn(name = "agent_id"))
+    /**
+     * Refactored from @ManyToMany
+     * Cascade PERSIST+MERGE is used when agents are added to a property via addAgent(), the PropertyAgent join records must be persisted/merged together with the property in the same transaction.
+     * orphanRemoval=true ensures join records are deleted when an agent is removed.
+     */
+    @OneToMany(mappedBy = "property", fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
+    private List<PropertyAgent> propertyAgents = new ArrayList<>();
 
-    private List<Agent> agents = new ArrayList<>();
-
-    // Manyto Many relationship with Buyer
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "property_buyers",
-            joinColumns = @JoinColumn(name = "property_id"),
-            inverseJoinColumns = @JoinColumn(name = "buyer_id")
-    )
-    private List<Buyer> buyers = new ArrayList<>();
+    @OneToMany(mappedBy = "property", fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
+    private List<PropertyBuyer> propertyBuyers = new ArrayList<>();
 
 
-    // jpa constructor
     public Property() {
     }
 
@@ -73,8 +69,6 @@ public class Property {
         this.propertyType = propertyType;
         this.available = available;
         this.imageUrl = imageUrl;
-        this.agents = new ArrayList<>();
-        this.buyers = new ArrayList<>();
     }
 
 
@@ -114,12 +108,33 @@ public class Property {
         return imageUrl;
     }
 
-    public List<Agent> getAgents() {
-        return agents;
+    // Raw accessors to the join enteties
+    public List<PropertyAgent> getPropertyAgents() {
+        return propertyAgents;
     }
 
+    public List<PropertyBuyer> getPropertyBuyers() {
+        return propertyBuyers;
+    }
+
+    /**
+     * Convenience method: extracts Agents from the join collection.
+     * Requires propertyAgents to be loaded (use JOIN FETCH in queries that need this).
+     */
+    public List<Agent> getAgents() {
+        return propertyAgents.stream()
+                .map(PropertyAgent::getAgent)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Convenience method: extracts Buyers from the join collection.
+     * Requires propertyBuyers to be loaded (use JOIN FETCH in queries that need this).
+     */
     public List<Buyer> getBuyers() {
-        return buyers;
+        return propertyBuyers.stream()
+                .map(PropertyBuyer::getBuyer)
+                .collect(Collectors.toList());
     }
 
 
@@ -130,31 +145,48 @@ public class Property {
 
     // Bidirectional
     public void addAgent(Agent agent) {
-        if (!this.agents.contains(agent)) {
-            this.agents.add(agent);
-            agent.addProperty(this);
+        boolean alreadyLinked = propertyAgents.stream().anyMatch(pa -> pa.getAgent().equals(agent));
+        if (!alreadyLinked) {
+            PropertyAgent pa = new PropertyAgent(this, agent);
+            propertyAgents.add(pa);
+
+            if (!agent.getPropertyAgents().contains(pa)) {
+                agent.getPropertyAgents().add(pa);
+            }
         }
     }
 
     public void removeAgent(Agent agent) {
-        if (this.agents.contains(agent)) {
-            this.agents.remove(agent);
-            agent.getProperties().remove(this);
-        }
+        propertyAgents.removeIf(pa -> {
+            if (pa.getAgent().equals(agent)) {
+                agent.getPropertyAgents().remove(pa);
+                return true;
+            }
+            return false;
+        } );
+
     }
 
     public void addBuyer(Buyer buyer) {
-        if (!this.buyers.contains(buyer)) {
-            this.buyers.add(buyer);
-            buyer.addProperty(this);
+        boolean alreadyLinked = propertyBuyers.stream()
+                .anyMatch(pb -> pb.getBuyer().equals(buyer));
+        if (!alreadyLinked) {
+            PropertyBuyer pb = new PropertyBuyer(this, buyer);
+            propertyBuyers.add(pb);
+            if (!buyer.getPropertyBuyers().contains(pb)) {
+                buyer.getPropertyBuyers().add(pb);
+            }
         }
     }
 
     public void removeBuyer(Buyer buyer) {
-        if (this.buyers.contains(buyer)) {
-            this.buyers.remove(buyer);
-            buyer.getProperties().remove(this);
-        }
+        propertyBuyers.removeIf(pb -> {
+            if (pb.getBuyer().equals(buyer)) {
+                buyer.getPropertyBuyers().remove(pb);
+                return true;
+            }
+            return false;
+        });
     }
 
 

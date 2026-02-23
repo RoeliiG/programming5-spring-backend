@@ -2,7 +2,7 @@ package be.kdg.realestate.presentation.controller;
 
 import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.domain.PropertyType;
-import be.kdg.realestate.repository.PropertyJpaRepository;
+import be.kdg.realestate.business.service.PropertyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,11 +20,12 @@ public class AdvancedSearchController {
 
     private static final Logger logger = LoggerFactory.getLogger(AdvancedSearchController.class);
 
-    private final PropertyJpaRepository propertyRepository;
+    private final PropertyService propertyService;
 
     @Autowired
-    public AdvancedSearchController(PropertyJpaRepository propertyRepository) {
-        this.propertyRepository = propertyRepository;
+    public AdvancedSearchController(PropertyService propertyService) {
+        this.propertyService = propertyService;
+        logger.info("AdvancedSearchController initialized");
     }
 
     @GetMapping("/search")
@@ -37,7 +38,7 @@ public class AdvancedSearchController {
     public String showLuxuryProperties(Model model) {
         logger.debug("Fetching luxury properties for display");
 
-        List<Property> luxuryProperties = propertyRepository.findAvailableLuxuryProperties();
+        List<Property> luxuryProperties = propertyService.getAvailableLuxuryProperties();
         logger.debug("Found {} luxury properties", luxuryProperties.size());
 
         model.addAttribute("properties", luxuryProperties);
@@ -51,7 +52,7 @@ public class AdvancedSearchController {
                                         Model model) {
         logger.debug("Fetching premium properties above price {}", minPrice);
 
-        List<Property> premiumProperties = propertyRepository.findByPriceGreaterThanAndAvailableTrue(minPrice);
+        List<Property> premiumProperties = propertyService.getPremiumProperties(minPrice);
         logger.debug("Found {} premium properties", premiumProperties.size());
 
         model.addAttribute("properties", premiumProperties);
@@ -67,7 +68,7 @@ public class AdvancedSearchController {
                                      Model model) {
         logger.debug("Searching properties in price range: {} - {}", minPrice, maxPrice);
 
-        List<Property> properties = propertyRepository.findPropertiesInPriceRange(minPrice, maxPrice);
+        List<Property> properties = propertyService.getPropertiesByPriceRange(minPrice, maxPrice);
         logger.debug("Found {} properties in price range", properties.size());
 
         model.addAttribute("properties", properties);
@@ -81,7 +82,7 @@ public class AdvancedSearchController {
     public String searchAvailableByType(@RequestParam PropertyType type, Model model) {
         logger.debug("Searching properties available by type: {}", type);
 
-        List<Property> properties = propertyRepository.findByPropertyTypeAndAvailableTrue(type);
+        List<Property> properties = propertyService.getAvailablePropertiesByType(type);
         logger.debug("Found {} properties available by type: {}", properties.size(), type);
 
         model.addAttribute("properties", properties);

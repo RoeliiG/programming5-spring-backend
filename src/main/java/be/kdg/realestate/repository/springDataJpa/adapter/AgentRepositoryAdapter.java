@@ -5,15 +5,16 @@ import be.kdg.realestate.repository.AgentRepository;
 import be.kdg.realestate.repository.springDataJpa.AgentJpaRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
+/**
+ * Adapter bridging the generic AgentRepository interface and Spring Data JPA.
+ */
 @Repository
 @Slf4j
-@Transactional
 public class AgentRepositoryAdapter implements AgentRepository {
 
     private final AgentJpaRepository jpaRepository;
@@ -24,13 +25,11 @@ public class AgentRepositoryAdapter implements AgentRepository {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Agent> findAll() {
         return jpaRepository.findAll();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Agent> findByNameContaining(String namePart) {
         if (namePart == null || namePart.isEmpty()) {
             return findAll();
@@ -39,15 +38,18 @@ public class AgentRepositoryAdapter implements AgentRepository {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Agent> findByMinExperience(int minYears) {
         return jpaRepository.findByYearsExperienceGreaterThanEqual(minYears);
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Agent findById(int id) {
         return jpaRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public Optional<Agent> findByIdWithProperties(int id) {
+        return jpaRepository.findByIdWithProperties(id);
     }
 
     @Override
@@ -66,7 +68,6 @@ public class AgentRepositoryAdapter implements AgentRepository {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Agent> findByPropertyId(int propertyId) {
         return jpaRepository.findAgentsByPropertyId(propertyId);
     }

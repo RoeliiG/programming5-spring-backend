@@ -10,6 +10,8 @@ public interface BuyerService {
 
     Buyer getBuyerById(int id);
 
+    List<Buyer> getBuyersByPropertyId(int propertyId);
+
     void saveBuyer(Buyer buyer);
 
     void deleteBuyer(int id);

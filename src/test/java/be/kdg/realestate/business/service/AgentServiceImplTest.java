@@ -1,12 +1,9 @@
 package be.kdg.realestate.business.service;
 
-import be.kdg.realestate.business.domain.Agent;
-import be.kdg.realestate.business.domain.AgentType;
-import be.kdg.realestate.business.domain.Property;
-import be.kdg.realestate.business.domain.PropertyType;
+import be.kdg.realestate.business.domain.*;
 import be.kdg.realestate.exception.RealEstateException;
 import be.kdg.realestate.exception.ResourceNotFoundException;
-import be.kdg.realestate.repository.springDataJpa.AgentJpaRepository;
+import be.kdg.realestate.repository.AgentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,15 +16,13 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AgentServiceImplTest {
 
     @Mock
-    private AgentJpaRepository agentRepository;
+    private AgentRepository agentRepository;
 
     private AgentServiceImpl agentService;
 
@@ -55,7 +50,7 @@ class AgentServiceImplTest {
 
     @Test
     void getAgentByIdThrowsWhenAgentDoesNotExist() {
-        when(agentRepository.findById(10)).thenReturn(Optional.empty());
+        when(agentRepository.findById(10)).thenReturn(null);
 
         assertThrows(ResourceNotFoundException.class, () -> agentService.getAgentById(10));
     }
@@ -79,17 +74,13 @@ class AgentServiceImplTest {
     @Test
     void deleteAgentThrowsWhenAgentHasAssignedProperties() {
         Agent agent = buildAgent(1, "John Doe", 6, 4.6);
-        agent.getProperties().add(new Property(
-                1,
-                "Managed",
-                LocalDate.now(),
-                300000,
-                120,
-                PropertyType.HOUSE,
-                true,
-                "img"
-        ));
-        when(agentRepository.findById(1)).thenReturn(Optional.of(agent));
+        // Simulate a PropertyAgent link (join entity)
+        Property managedProperty = new Property(1, "Managed", LocalDate.now(),
+                300000, 120, PropertyType.HOUSE, true, "img");
+        PropertyAgent pa = new PropertyAgent(managedProperty, agent);
+        agent.getPropertyAgents().add(pa);
+
+        when(agentRepository.findByIdWithProperties(1)).thenReturn(Optional.of(agent));
 
         assertThrows(RealEstateException.class, () -> agentService.deleteAgent(1));
         verify(agentRepository, never()).deleteById(1);
@@ -98,7 +89,7 @@ class AgentServiceImplTest {
     @Test
     void deleteAgentDeletesWhenNoAssignedProperties() {
         Agent agent = buildAgent(1, "John Doe", 6, 4.6);
-        when(agentRepository.findById(1)).thenReturn(Optional.of(agent));
+        when(agentRepository.findByIdWithProperties(1)).thenReturn(Optional.of(agent));
 
         agentService.deleteAgent(1);
 
@@ -106,15 +97,7 @@ class AgentServiceImplTest {
     }
 
     private static Agent buildAgent(int id, String name, int yearsExperience, double rating) {
-        return new Agent(
-                id,
-                name,
-                LocalDate.of(2020, 1, 1),
-                yearsExperience,
-                rating,
-                AgentType.SALES,
-                true,
-                "img"
-        );
+        return new Agent(id, name, LocalDate.of(2020, 1, 1), yearsExperience,
+                rating, AgentType.SALES, true, "img");
     }
 }

@@ -1,8 +1,8 @@
 package be.kdg.realestate.presentation.controller;
 
 import be.kdg.realestate.business.service.AgentService;
+import be.kdg.realestate.business.service.BuyerService;
 import be.kdg.realestate.business.service.PropertyService;
-import be.kdg.realestate.repository.BuyerJpaRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,13 +19,13 @@ public class HomeController {
 
     private final PropertyService propertyService;
     private final AgentService agentService;
-    private final BuyerJpaRepository buyerRepository;
+    private final BuyerService buyerService;
 
     @Autowired
-    public HomeController(PropertyService propertyService, AgentService agentService, BuyerJpaRepository buyerRepository) {
+    public HomeController(PropertyService propertyService, AgentService agentService, BuyerService buyerService) {
         this.propertyService = propertyService;
         this.agentService = agentService;
-        this.buyerRepository = buyerRepository;
+        this.buyerService = buyerService;
         logger.info("HomeController initialized");
     }
 
@@ -35,7 +35,7 @@ public class HomeController {
 
         int propertyCount = propertyService.getAllProperties().size();
         int agentCount = agentService.getAllAgents().size();
-        int buyerCount = buyerRepository.findAll().size();
+        int buyerCount = buyerService.getAllBuyers().size();
 
         logger.debug("Statistics - Properties: {}, Agents: {}, Buyers: {}",
                 propertyCount, agentCount, buyerCount);

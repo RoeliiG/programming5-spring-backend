@@ -1,15 +1,17 @@
 package be.kdg.realestate.repository;
 
 import be.kdg.realestate.business.domain.Buyer;
-import be.kdg.realestate.business.domain.Property;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface BuyerRepository {
 
     List<Buyer> findAll();
 
     Buyer findById(int id);
+
+    Optional<Buyer> findByIdWithProperties(int id);
 
     void save(Buyer buyer);
 
@@ -18,6 +20,4 @@ public interface BuyerRepository {
     void deleteById(int id);
 
     List<Buyer> findByPropertyId(int propertyId);
-
-
 }

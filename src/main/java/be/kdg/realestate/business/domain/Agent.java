@@ -1,11 +1,13 @@
 package be.kdg.realestate.business.domain;
 
+import be.kdg.realestate.business.domain.JoinTables.PropertyAgent;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "agents")
@@ -37,10 +39,9 @@ public class Agent {
     @Column(name = "photo_url", length = 500)
     private String photoUrl;
 
-    //many to many with property (iverse side)
-    @ManyToMany(mappedBy = "agents", fetch = FetchType.LAZY)
-    private List<Property> properties = new ArrayList<>();
-
+    // property-agents links are managed from the Property side
+    @OneToMany(mappedBy = "agent", fetch = FetchType.LAZY)
+    private List<PropertyAgent> propertyAgents = new ArrayList<>();
 
     public Agent() {
     }
@@ -55,7 +56,6 @@ public class Agent {
         this.agentType = agentType;
         this.active = active;
         this.photoUrl = photoUrl;
-        this.properties = new ArrayList<>();
     }
 
     public int getId() {
@@ -94,22 +94,12 @@ public class Agent {
         return photoUrl;
     }
 
+    public List<PropertyAgent> getPropertyAgents() { return propertyAgents; }
+
     public List<Property> getProperties() {
-        return properties;
-    }
-
-
-    //bidirectional method helpers
-    public void addProperty(Property property) {
-        if (!this.properties.contains(property)) {
-            this.properties.add(property);
-        }
-    }
-
-    public void removeProperty(Property property) {
-        if (this.properties.contains(property)) {
-            this.properties.remove(property);
-        }
+        return propertyAgents.stream()
+                .map(PropertyAgent::getProperty)
+                .collect(Collectors.toList());
     }
 
     @Override

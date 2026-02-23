@@ -4,7 +4,8 @@ import be.kdg.realestate.business.domain.Buyer;
 import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.service.BuyerService;
 import be.kdg.realestate.business.service.PropertyService;
-import be.kdg.realestate.repository.BuyerJpaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,15 +20,16 @@ import java.util.List;
 @RequestMapping("/buyers")
 public class BuyerController {
 
-    private final BuyerJpaRepository buyerRepository;
+    private static final Logger logger = LoggerFactory.getLogger(BuyerController.class);
+
     private final BuyerService buyerService;
     private final PropertyService propertyService;
 
     @Autowired
-    public BuyerController(BuyerJpaRepository buyerRepository, BuyerService buyerService, PropertyService propertyService) {
-        this.buyerRepository = buyerRepository;
+    public BuyerController(BuyerService buyerService, PropertyService propertyService) {
         this.buyerService = buyerService;
         this.propertyService = propertyService;
+        logger.info("BuyerController initialized");
     }
 
     @GetMapping
@@ -39,12 +41,16 @@ public class BuyerController {
 
     @GetMapping("/{id}")
     public String getBuyerDetails(@PathVariable int id, Model model) {
-        Buyer buyer = buyerRepository.findById(id).orElse(null);
+        logger.debug("Fetching buyer details for ID: {}", id);
+
+        Buyer buyer = buyerService.getBuyerById(id);
         if (buyer == null) {
-            return "redirect:/";
+            logger.warn("Buyer with ID {} not found", id);
+            return "redirect:/buyers";
         }
 
         List<Property> properties = propertyService.getPropertiesByBuyerId(id);
+        logger.debug("Buyer {} has {} associated properties", id, properties.size());
 
         model.addAttribute("buyer", buyer);
         model.addAttribute("properties", properties);

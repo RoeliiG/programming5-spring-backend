@@ -1,12 +1,9 @@
 package be.kdg.realestate.business.service;
 
-import be.kdg.realestate.business.domain.Buyer;
-import be.kdg.realestate.business.domain.BuyerType;
-import be.kdg.realestate.business.domain.Property;
-import be.kdg.realestate.business.domain.PropertyType;
+import be.kdg.realestate.business.domain.*;
 import be.kdg.realestate.exception.RealEstateException;
 import be.kdg.realestate.exception.ResourceNotFoundException;
-import be.kdg.realestate.repository.PropertyJpaRepository;
+import be.kdg.realestate.repository.PropertyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,17 +14,14 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PropertyServiceImplTest {
 
     @Mock
-    private PropertyJpaRepository propertyRepository;
+    private PropertyRepository propertyRepository;
 
     private PropertyServiceImpl propertyService;
 
@@ -38,19 +32,21 @@ class PropertyServiceImplTest {
 
     @Test
     void getPropertiesByPriceRangeThrowsWhenMinPriceIsNegative() {
-        assertThrows(RealEstateException.class, () -> propertyService.getPropertiesByPriceRange(-1, 1000));
+        assertThrows(RealEstateException.class,
+                () -> propertyService.getPropertiesByPriceRange(-1, 1000));
     }
 
     @Test
     void getPropertiesByPriceRangeThrowsWhenMinPriceGreaterThanMaxPrice() {
-        assertThrows(RealEstateException.class, () -> propertyService.getPropertiesByPriceRange(2000, 1000));
+        assertThrows(RealEstateException.class,
+                () -> propertyService.getPropertiesByPriceRange(2000, 1000));
     }
 
     @Test
     void getPropertiesByPriceRangeReturnsOnlyMatchingProperties() {
         Property inRange = buildProperty(1, 150000);
-        Property outOfRange = buildProperty(2, 400000);
-        when(propertyRepository.findAll()).thenReturn(List.of(inRange, outOfRange));
+        when(propertyRepository.findByPriceRange(100000.0, 250000.0))
+                .thenReturn(List.of(inRange));
 
         List<Property> result = propertyService.getPropertiesByPriceRange(100000, 250000);
 
@@ -60,7 +56,7 @@ class PropertyServiceImplTest {
 
     @Test
     void getPropertyByIdThrowsWhenPropertyDoesNotExist() {
-        when(propertyRepository.findById(99)).thenReturn(Optional.empty());
+        when(propertyRepository.findById(99)).thenReturn(null);
 
         assertThrows(ResourceNotFoundException.class, () -> propertyService.getPropertyById(99));
     }
@@ -75,16 +71,8 @@ class PropertyServiceImplTest {
 
     @Test
     void savePropertyThrowsWhenSizeIsZeroOrNegative() {
-        Property property = new Property(
-                1,
-                "Invalid Size",
-                LocalDate.now(),
-                250000,
-                0,
-                PropertyType.HOUSE,
-                true,
-                "img"
-        );
+        Property property = new Property(1, "Invalid Size", LocalDate.now(),
+                250000, 0, PropertyType.HOUSE, true, "img");
 
         assertThrows(RealEstateException.class, () -> propertyService.saveProperty(property));
         verify(propertyRepository, never()).save(property);
@@ -93,17 +81,13 @@ class PropertyServiceImplTest {
     @Test
     void deletePropertyThrowsWhenPropertyHasBuyers() {
         Property property = buildProperty(1, 300000);
-        property.getBuyers().add(new Buyer(
-                1,
-                "Buyer",
-                LocalDate.of(1990, 1, 1),
-                1,
-                200000,
-                BuyerType.INDIVIDUAL,
-                true,
-                "img"
-        ));
-        when(propertyRepository.findById(1)).thenReturn(Optional.of(property));
+        Buyer buyer = new Buyer(1, "Buyer", LocalDate.of(1990, 1, 1),
+                1, 200000, BuyerType.INDIVIDUAL, true, "img");
+        // Simulate a PropertyBuyer link (join entity)
+        PropertyBuyer pb = new PropertyBuyer(property, buyer);
+        property.getPropertyBuyers().add(pb);
+
+        when(propertyRepository.findByIdWithBuyers(1)).thenReturn(Optional.of(property));
 
         assertThrows(RealEstateException.class, () -> propertyService.deleteProperty(1));
         verify(propertyRepository, never()).deleteById(1);
@@ -112,7 +96,7 @@ class PropertyServiceImplTest {
     @Test
     void deletePropertyDeletesWhenPropertyExistsAndHasNoBuyers() {
         Property property = buildProperty(1, 300000);
-        when(propertyRepository.findById(1)).thenReturn(Optional.of(property));
+        when(propertyRepository.findByIdWithBuyers(1)).thenReturn(Optional.of(property));
 
         propertyService.deleteProperty(1);
 
@@ -120,15 +104,7 @@ class PropertyServiceImplTest {
     }
 
     private static Property buildProperty(int id, double price) {
-        return new Property(
-                id,
-                "Test Property",
-                LocalDate.now(),
-                price,
-                100,
-                PropertyType.HOUSE,
-                true,
-                "img"
-        );
+        return new Property(id, "Test Property", LocalDate.now(),
+                price, 100, PropertyType.HOUSE, true, "img");
     }
 }
