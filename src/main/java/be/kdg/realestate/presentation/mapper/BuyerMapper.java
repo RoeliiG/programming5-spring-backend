@@ -12,7 +12,6 @@ import java.util.List;
 public interface BuyerMapper {
 
     @Mapping(target = "buyerType", expression = "java(buyer.getBuyerType().name())")
-    @Mapping(source = "subscribedToNewsletter", target = "subscribedToNewsletter")
     BuyerDto toDto(Buyer buyer);
 
     List<BuyerDto> toDtoList(List<Buyer> buyers);
