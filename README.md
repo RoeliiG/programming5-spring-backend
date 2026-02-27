@@ -49,7 +49,7 @@ cd RealEstateV2
 
 ### 2. Start the database
 ```bash
-docker compose up -d
+docker-compose up
 ```
 
 This starts a PostgreSQL instance on port `5050` using the credentials defined in `docker-compose.yml`.
@@ -89,7 +89,7 @@ src/
 │   │   ├── business/domain/        # JPA entities & enums
 │   │   ├── business/service/       # Service interfaces & implementations
 │   │   ├── repository/             # Generic repository interfaces & JPA adapters
-│   │   ├── presentation/           # Controllers, ViewModels, Converters
+│   │   ├── presentation/           # Controllers, ViewModels, Converters, DTOs, Mappers
 │   │   └── exception/              # Custom exceptions & global handler
 │   └── resources/
 │       ├── application.properties
@@ -99,3 +99,5 @@ src/
     └── java/be/kdg/realestate/
         └── business/service/       # Unit tests (JUnit 5 + Mockito)
 ```
+
+---

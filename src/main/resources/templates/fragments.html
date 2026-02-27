@@ -45,9 +45,9 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class ="nav-link" th:href="@{/buyers}">
+                    <a class="nav-link" th:href="@{/buyers}">
                         <i class="bi bi-people me-1"></i>
-                        <span th:text = "#{nav.buyers}">View Buyers</span>
+                        <span th:text="#{nav.buyers}">View Buyers</span>
                     </a>
                 </li>
 
@@ -96,52 +96,20 @@
     </div>
 </nav>
 
-<footer th:fragment="footer" class="footer mt-auto py-4 bg-dark text-white">
+<footer th:fragment="footer" class="footer mt-auto py-3 bg-dark text-white">
     <div class="container">
-        <div class="row">
-            <div class="col-md-4 mb-3">
-                <h5 class="text-uppercase mb-3">
-                    <i class="bi bi-house-door-fill me-2"></i>
-                    <span th:text="#{footer.about}">About Us</span>
-                </h5>
-                <p class="text-white-50" th:text="#{footer.description}">
-                    Your trusted partner in real estate. We help you find your dream property.
-                </p>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <span class="text-white-50 small">
+                &copy; 2025 RealEstate Pro &mdash; Programming 5, KdG
+            </span>
+            <div class="d-flex gap-3 mt-2 mt-md-0">
+                <a th:href="@{/properties}" class="text-white-50 text-decoration-none small"
+                   th:text="#{nav.properties}">Properties</a>
+                <a th:href="@{/agents}" class="text-white-50 text-decoration-none small"
+                   th:text="#{nav.agents}">Agents</a>
+                <a th:href="@{/buyers}" class="text-white-50 text-decoration-none small"
+                   th:text="#{nav.buyers}">Buyers</a>
             </div>
-            <div class="col-md-4 mb-3">
-                <h5 class="text-uppercase mb-3" th:text="#{footer.quickLinks}">Quick Links</h5>
-                <ul class="list-unstyled">
-                    <li><a th:href="@{/properties}" class="text-white-50 text-decoration-none"
-                           th:text="#{nav.properties}">Properties</a></li>
-                    <li><a th:href="@{/agents}" class="text-white-50 text-decoration-none"
-                           th:text="#{nav.agents}">Agents</a></li>
-                    <li><a th:href="@{/properties/add}" class="text-white-50 text-decoration-none"
-                           th:text="#{nav.addProperty}">Add Property</a></li>
-                </ul>
-            </div>
-            <div class="col-md-4 mb-3">
-                <h5 class="text-uppercase mb-3" th:text="#{footer.contact}">Contact</h5>
-                <p class="text-white-50">
-                    <i class="bi bi-geo-alt-fill me-2"></i>Antwerp, Belgium<br>
-                    <i class="bi bi-envelope-fill me-2"></i>info@realestate.com<br>
-                    <i class="bi bi-telephone-fill me-2"></i>+32 486 769 144
-                </p>
-                <div class="d-none d-lg-block mt-3">
-                    <p class="text-white-50 small fst-italic">
-                        <i class="bi bi-star-fill text-warning me-1"></i>
-                        <span th:text="#{footer.premium}">
-                            Premium service available for large displays
-                        </span>
-                    </p>
-                </div>
-            </div>
-        </div>
-        <hr class="bg-white">
-        <div class="text-center text-white-50">
-            <p class="mb-0">
-                © 2025 RealEstate Pro.
-                <span th:text="#{footer.rights}">All rights reserved.</span>
-            </p>
         </div>
     </div>
 </footer>

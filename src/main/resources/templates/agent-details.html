@@ -117,7 +117,7 @@
                                         <a th:href="@{/properties/{id}(id=${property.id})}"
                                            th:text="${property.title}">Modern Loft</a>
                                     </td>
-                                    <td th:text="#{|property.type..${property.propertyType}|}">APARTMENT</td>
+                                    <td th:text="#{|property.type.${property.propertyType}|}">APARTMENT</td>
                                     <td>
                                         <i class="bi bi-currency-euro"></i>
                                         <span th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}">450000</span>

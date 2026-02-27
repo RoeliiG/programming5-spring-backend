@@ -17,10 +17,12 @@
         </ol>
     </nav>
 
+    <div id="property-data" th:data-property-id="${property.id}"></div>
+
     <div class="row">
         <!-- Main Content -->
         <div class="col-lg-8">
-            <div class="card shadow-sm mb-4">
+            <div id="property-card" class="card shadow-sm mb-4">
                 <!-- Image -->
                 <img th:src="${property.imageUrl != null && !property.imageUrl.isEmpty()}
                                  ? ${property.imageUrl}
@@ -82,27 +84,17 @@
                         </div>
                     </div>
 
-                    <!-- Related Agents -->
+                    <!-- Related Agents (loaded via JavaScript) -->
                     <div class="mb-4">
                         <h4>
                             <i class="bi bi-person-badge text-primary me-2"></i>
                             <span>Responsible Agents</span>
                         </h4>
-
-                        <ul class="list-group mt-2" th:if="${agents != null and !#lists.isEmpty(agents)}">
-                            <li class="list-group-item d-flex align-items-center"
-                                th:each="agent : ${agents}">
-                                <i class="bi bi-person-circle me-2 text-primary"></i>
-                                <a th:href="@{/agents/{id}(id=${agent.id})}"
-                                   th:text="${agent.name}">Agent Name</a>
-                                <span class="badge bg-info ms-2"
-                                      th:text="${agent.agentType}">SALES</span>
-                            </li>
-                        </ul>
-                        <div th:if="${agents == null or #lists.isEmpty(agents)}"
-                             class="alert alert-secondary mt-2">
-                            <i class="bi bi-info-circle me-2"></i>
-                            <span>No agents linked to this property yet.</span>
+                        <div id="agents-container">
+                            <div class="text-center py-3">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                <span class="ms-2 text-muted">Loading agents...</span>
+                            </div>
                         </div>
                     </div>
 
@@ -188,12 +180,15 @@
                         </div>
                     </div>
 
-                    <!-- Back Button -->
-                    <div class="mt-4">
+                    <!-- Action Buttons -->
+                    <div class="mt-4 d-flex gap-2">
                         <a th:href="@{/properties}" class="btn btn-outline-primary">
                             <i class="bi bi-arrow-left me-2"></i>
                             <span th:text="#{common.back}">Back to Properties</span>
                         </a>
+                        <button id="btn-delete-property" type="button" class="btn btn-outline-danger">
+                            <i class="bi bi-trash me-2"></i>Delete Property
+                        </button>
                     </div>
                 </div>
             </div>
@@ -233,10 +228,11 @@
 </div>
 
 <!-- Footer -->
-<footer th:replace="fragments :: footer"></footer>
+<footer th:replace="~{fragments :: footer}"></footer>
 
 <!-- Scripts -->
-<th:block th:replace="fragments :: scripts"></th:block>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script src="/js/property-details.js" defer></script>
 
 </body>
 </html>

@@ -1,0 +1,34 @@
+### GET all properties - OK
+GET http://localhost:8080/api/properties HTTP/1.1
+Accept: application/json
+
+### GET all properties - No Content
+# (Only returns 204 when the database has zero properties)
+GET http://localhost:8080/api/properties HTTP/1.1
+Accept: application/json
+
+### GET one property by ID - OK
+GET http://localhost:8080/api/properties/1 HTTP/1.1
+Accept: application/json
+
+### GET one property by ID - Not Found
+GET http://localhost:8080/api/properties/99999 HTTP/1.1
+Accept: application/json
+
+### GET all agents of property - OK
+GET http://localhost:8080/api/properties/1/agents HTTP/1.1
+Accept: application/json
+
+### GET all agents of property - No Content (property exists but has no agents)
+GET http://localhost:8080/api/properties/5/agents HTTP/1.1
+Accept: application/json
+
+### GET all agents of property - Parent Not Found
+GET http://localhost:8080/api/properties/99999/agents HTTP/1.1
+Accept: application/json
+
+### DELETE one property - No Content
+DELETE http://localhost:8080/api/properties/10 HTTP/1.1
+
+### DELETE one property - Not Found
+DELETE http://localhost:8080/api/properties/99999 HTTP/1.1

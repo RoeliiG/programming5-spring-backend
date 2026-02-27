@@ -4,7 +4,7 @@
 
 <body class="d-flex flex-column h-100">
 
-<nav th:replace="fragments :: navbar"></nav>
+<nav th:replace="~{fragments :: navbar}"></nav>
 
 <div class="container my-4">
     <h1 class="mb-4">
@@ -130,9 +130,9 @@
     </div>
 </div>
 
-<footer th:replace="fragments :: footer"></footer>
+<footer th:replace="~{fragments :: footer}"></footer>
 
-<th:block th:replace="fragments :: scripts"></th:block>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
 
 </body>
 </html>
