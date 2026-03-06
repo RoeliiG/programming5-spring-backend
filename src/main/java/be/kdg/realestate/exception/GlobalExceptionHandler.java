@@ -5,16 +5,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.CannotGetJdbcConnectionException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.sql.SQLException;
+import java.util.stream.Collectors;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -23,6 +23,27 @@ public class GlobalExceptionHandler {
 
     private boolean isApiRequest(HttpServletRequest request) {
         return request.getRequestURI().startsWith("/api/");
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public Object handleValidationException(MethodArgumentNotValidException ex, HttpServletRequest request) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+        logger.warn("Validation failed: {}", message);
+        if (isApiRequest(request)) {
+            ErrorDto errorDto = new ErrorDto(
+                    HttpStatus.BAD_REQUEST.value(),
+                    message,
+                    "VALIDATION_ERROR"
+            );
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
+        }
+        ModelAndView mav = new ModelAndView("error/error");
+        mav.addObject("errorMessage", message);
+        mav.addObject("requestUrl", request.getRequestURI());
+        mav.addObject("timestamp", java.time.LocalDateTime.now());
+        return mav;
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -36,7 +57,7 @@ public class GlobalExceptionHandler {
             );
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorDto);
         }
-        ModelAndView mav = new ModelAndView("error");
+        ModelAndView mav = new ModelAndView("error/error");
         mav.setStatus(HttpStatus.NOT_FOUND);
         mav.addObject("errorMessage", ex.getMessage());
         mav.addObject("technicalDetails", ex.toString());
@@ -57,7 +78,7 @@ public class GlobalExceptionHandler {
             );
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto);
         }
-        ModelAndView mav = new ModelAndView("error");
+        ModelAndView mav = new ModelAndView("error/error");
         mav.addObject("errorMessage", ex.getMessage());
         mav.addObject("errorCode", ex.getErrorCode());
         mav.addObject("technicalDetails", ex.toString());
@@ -67,9 +88,17 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ModelAndView handleNoResourceFound(NoResourceFoundException ex,
-                                              HttpServletRequest request) {
+    public Object handleNoResourceFound(NoResourceFoundException ex,
+                                        HttpServletRequest request) {
         logger.debug("Static resource not found: {}", request.getRequestURI());
+        if (isApiRequest(request)) {
+            ErrorDto errorDto = new ErrorDto(
+                    HttpStatus.NOT_FOUND.value(),
+                    "The requested resource was not found.",
+                    "NOT_FOUND"
+            );
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorDto);
+        }
         ModelAndView mav = new ModelAndView();
         mav.setStatus(HttpStatus.NOT_FOUND);
         return mav;
@@ -78,8 +107,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             DataAccessException.class,
             SQLException.class,
-            CannotGetJdbcConnectionException.class,
-            DataIntegrityViolationException.class,
             jakarta.persistence.PersistenceException.class
     })
     public Object handleDatabaseException(Exception ex, HttpServletRequest request) {
@@ -93,7 +120,7 @@ public class GlobalExceptionHandler {
             );
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorDto);
         }
-        ModelAndView mav = new ModelAndView("database-error");
+        ModelAndView mav = new ModelAndView("error/database-error");
         mav.addObject("errorMessage", "A database error occurred. Please try again later.");
         mav.addObject("technicalDetails", ex.getMessage());
         mav.addObject("requestUrl", request.getRequestURI());
@@ -113,7 +140,7 @@ public class GlobalExceptionHandler {
             );
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorDto);
         }
-        ModelAndView mav = new ModelAndView("error");
+        ModelAndView mav = new ModelAndView("error/error");
         mav.addObject("errorMessage", "An unexpected error occurred. Please try again.");
         mav.addObject("technicalDetails", ex.getMessage());
         mav.addObject("requestUrl", request.getRequestURI());

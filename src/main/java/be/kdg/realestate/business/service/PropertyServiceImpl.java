@@ -161,6 +161,43 @@ public class PropertyServiceImpl implements PropertyService {
 
     @Override
     @Transactional
+    public Property updateProperty(int id, String title, Double price, Integer sizeSqM, Boolean available, String imageUrl) {
+        logger.debug("Updating property with ID: {}", id);
+
+        Property property = propertyRepository.findById(id);
+        if (property == null) {
+            throw new ResourceNotFoundException("Property", id);
+        }
+
+        if (title != null) {
+            property.setTitle(title);
+        }
+        if (price != null) {
+            if (price <= 0) {
+                throw new RealEstateException("Property price must be greater than zero", "INVALID_PROPERTY_PRICE");
+            }
+            property.setPrice(price);
+        }
+        if (sizeSqM != null) {
+            if (sizeSqM <= 0) {
+                throw new RealEstateException("Property size must be greater than zero", "INVALID_PROPERTY_SIZE");
+            }
+            property.setSizeSqM(sizeSqM);
+        }
+        if (available != null) {
+            property.setAvailable(available);
+        }
+        if (imageUrl != null) {
+            property.setImageUrl(imageUrl);
+        }
+
+        propertyRepository.save(property);
+        logger.info("Property with ID {} updated successfully", id);
+        return property;
+    }
+
+    @Override
+    @Transactional
     public void deleteProperty(int id) {
         logger.debug("Attempting to delete property with ID: {}", id);
 

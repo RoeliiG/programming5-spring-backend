@@ -27,6 +27,105 @@ Accept: application/json
 GET http://localhost:8080/api/properties/99999/agents HTTP/1.1
 Accept: application/json
 
+### POST create a new property - Created
+POST http://localhost:8080/api/properties HTTP/1.1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Cozy Studio in Antwerp",
+  "price": 185000.00,
+  "sizeSqM": 42,
+  "propertyType": "APARTMENT",
+  "available": true,
+  "imageUrl": null
+}
+
+### POST create a new property - Bad Request (blank title)
+POST http://localhost:8080/api/properties HTTP/1.1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "price": 185000.00,
+  "sizeSqM": 42,
+  "propertyType": "APARTMENT",
+  "available": true
+}
+
+### POST create a new property - Bad Request (negative price)
+POST http://localhost:8080/api/properties HTTP/1.1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Invalid Property",
+  "price": -50000,
+  "sizeSqM": 42,
+  "propertyType": "APARTMENT",
+  "available": true
+}
+
+### POST create a new property - Bad Request (missing property type)
+POST http://localhost:8080/api/properties HTTP/1.1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "No Type Property",
+  "price": 200000,
+  "sizeSqM": 60,
+  "propertyType": null,
+  "available": true
+}
+
+### PATCH update a property - OK (update price and availability)
+PATCH http://localhost:8080/api/properties/1 HTTP/1.1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "price": 525000.00,
+  "available": false
+}
+
+### PATCH update a property - OK (update title only)
+PATCH http://localhost:8080/api/properties/2 HTTP/1.1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Renovated City Apartment"
+}
+
+### PATCH update a property - Bad Request (empty title)
+PATCH http://localhost:8080/api/properties/1 HTTP/1.1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": ""
+}
+
+### PATCH update a property - Bad Request (negative price)
+PATCH http://localhost:8080/api/properties/1 HTTP/1.1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "price": -100
+}
+
+### PATCH update a property - Not Found
+PATCH http://localhost:8080/api/properties/99999 HTTP/1.1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "price": 300000
+}
+
 ### DELETE one property - No Content
 DELETE http://localhost:8080/api/properties/10 HTTP/1.1
 

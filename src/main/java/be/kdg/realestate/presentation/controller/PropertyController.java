@@ -53,7 +53,7 @@ public class PropertyController {
         model.addAttribute("technicalDetails", ex.toString());
         model.addAttribute("requestUrl", request.getRequestURI());
         model.addAttribute("timestamp", java.time.LocalDateTime.now());
-        return "error";
+        return "error/error";
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -82,7 +82,7 @@ public class PropertyController {
 
         model.addAttribute("properties", properties);
         model.addAttribute("propertyTypes", PropertyType.values());
-        return "properties";
+        return "properties/properties";
     }
 
     @GetMapping("/add")
@@ -91,7 +91,7 @@ public class PropertyController {
         model.addAttribute("propertyTypes", PropertyType.values());
         model.addAttribute("allAgents", agentService.getAllAgents());
         model.addAttribute("allBuyers", buyerService.getAllBuyers());
-        return "add-property";
+        return "properties/add-property";
     }
 
     @PostMapping("/add")
@@ -107,7 +107,7 @@ public class PropertyController {
             model.addAttribute("propertyTypes", PropertyType.values());
             model.addAttribute("allAgents", agentService.getAllAgents());
             model.addAttribute("allBuyers", buyerService.getAllBuyers());
-            return "add-property";
+            return "properties/add-property";
         }
 
         Property newProperty = propertyViewModel.toDomain();
@@ -136,7 +136,7 @@ public class PropertyController {
         model.addAttribute("property", property);
         model.addAttribute("agents", agents);
         model.addAttribute("buyers", buyers);
-        return "property-details";
+        return "properties/property-details";
     }
 
     @PostMapping("/{id}/delete")

@@ -22,15 +22,77 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 
+    <div id="ajax-alerts"></div>
+
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>
             <i class="bi bi-building text-primary me-2"></i>
             <span th:text="#{properties.title}">All Properties</span>
         </h1>
-        <a th:href="@{/properties/advanced/search}" class="btn btn-outline-primary">
-            <i class="bi bi-search me-2"></i>
-            Advanced Search
-        </a>
+        <div class="d-flex gap-2">
+            <button class="btn btn-success" type="button" data-bs-toggle="collapse" data-bs-target="#add-property-panel">
+                <i class="bi bi-plus-circle me-2"></i>Add Property
+            </button>
+            <a th:href="@{/properties/advanced/search}" class="btn btn-outline-primary">
+                <i class="bi bi-search me-2"></i>
+                Advanced Search
+            </a>
+        </div>
+    </div>
+
+    <!-- Add Property Panel (collapsible) -->
+    <div class="collapse mb-4" id="add-property-panel">
+        <div class="card shadow-sm border-success">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-plus-circle text-success me-2"></i>Add New Property
+                </h5>
+                <form id="add-property-form" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="new-title" class="form-label">Title *</label>
+                        <input type="text" class="form-control" id="new-title" required maxlength="100"
+                               placeholder="e.g. Modern Downtown Loft">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="new-price" class="form-label">Price (EUR) *</label>
+                        <input type="number" class="form-control" id="new-price" required min="1" step="0.01"
+                               placeholder="e.g. 350000">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="new-size" class="form-label">Size (m²) *</label>
+                        <input type="number" class="form-control" id="new-size" required min="1"
+                               placeholder="e.g. 85">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="new-type" class="form-label">Property Type *</label>
+                        <select class="form-select" id="new-type" required>
+                            <option value="">-- Select --</option>
+                            <option value="APARTMENT">Apartment</option>
+                            <option value="HOUSE">House</option>
+                            <option value="VILLA">Villa</option>
+                            <option value="COMMERCIAL">Commercial</option>
+                            <option value="PENTHOUSE">Penthouse</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="new-imageUrl" class="form-label">Image URL</label>
+                        <input type="url" class="form-control" id="new-imageUrl"
+                               placeholder="https://...">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="new-available" checked>
+                            <label class="form-check-label" for="new-available">Available</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-plus-circle me-2"></i>Add Property
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
     <!-- Filter Section -->
@@ -66,8 +128,8 @@
     </div>
 
     <!-- Properties Cards Grid - Responsive: 1 col mobile, 2 cols tablet, 4 cols desktop -->
-    <div th:if="${properties != null && !properties.isEmpty()}">
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
+    <div id="properties-container" th:if="${properties != null && !properties.isEmpty()}">
+        <div id="properties-grid" class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
             <div class="col" th:each="property : ${properties}">
                 <div class="card h-100 shadow-sm"
                      th:classappend="${property.luxury} ? 'border-warning' :
@@ -145,12 +207,12 @@
         <!-- Item Count -->
         <div class="alert alert-info">
             <i class="bi bi-info-circle me-2"></i>
-            <strong th:text="#{properties.table.count} + ': ' + ${#lists.size(properties)}">Total: 6</strong>
+            <strong><span th:text="#{properties.table.count}">Total</span>: <span id="property-count" th:text="${#lists.size(properties)}">6</span></strong>
         </div>
     </div>
 
     <!-- Empty State -->
-    <div th:if="${properties == null || properties.isEmpty()}"
+    <div id="empty-state" th:if="${properties == null || properties.isEmpty()}"
          class="text-center py-5">
         <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
         <h3 class="mt-3 text-muted" th:text="#{properties.empty}">No properties found</h3>
@@ -166,6 +228,7 @@
 
 <!-- Scripts -->
 <th:block th:replace="~{fragments :: scripts}"></th:block>
+<script src="/js/properties.js" defer></script>
 
 </body>
 </html>

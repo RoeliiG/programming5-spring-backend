@@ -100,8 +100,32 @@ public class Property {
         return available;
     }
 
+    public void setListingDate(LocalDate listingDate) {
+        this.listingDate = listingDate;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+    public void setSizeSqM(int sizeSqM) {
+        this.sizeSqM = sizeSqM;
+    }
+
+    public void setPropertyType(PropertyType propertyType) {
+        this.propertyType = propertyType;
+    }
+
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public String getImageUrl() {

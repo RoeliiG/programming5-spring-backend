@@ -38,5 +38,7 @@ public interface PropertyService {
 
     List<Property> getPropertiesByBuyerId(int buyerId);
 
+    Property updateProperty(int id, String title, Double price, Integer sizeSqM, Boolean available, String imageUrl);
+
     void deleteProperty(int id);
 }

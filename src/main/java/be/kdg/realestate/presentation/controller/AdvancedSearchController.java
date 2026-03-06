@@ -31,7 +31,7 @@ public class AdvancedSearchController {
     @GetMapping("/search")
     public String showAdvancedSearchForm(Model model) {
         model.addAttribute("propertyTypes", PropertyType.values());
-        return "advanced-search";
+        return "properties/advanced-search";
     }
 
     @GetMapping("/luxury")
@@ -44,7 +44,7 @@ public class AdvancedSearchController {
         model.addAttribute("properties", luxuryProperties);
         model.addAttribute("searchType", "luxury");
 
-        return "advanced-search-results";
+        return "properties/advanced-search-results";
     }
 
     @GetMapping("/premium")
@@ -59,7 +59,7 @@ public class AdvancedSearchController {
         model.addAttribute("searchType", "premium");
         model.addAttribute("minPrice", minPrice);
 
-        return "advanced-search-results";
+        return "properties/advanced-search-results";
     }
 
     @GetMapping("/price-range")
@@ -75,7 +75,7 @@ public class AdvancedSearchController {
         model.addAttribute("searchType", "priceRange");
         model.addAttribute("minPrice", minPrice);
         model.addAttribute("maxPrice", maxPrice);
-        return "advanced-search-results";
+        return "properties/advanced-search-results";
     }
 
     @GetMapping("/available-by-type")
@@ -89,6 +89,6 @@ public class AdvancedSearchController {
         model.addAttribute("searchType", "availableByType");
         model.addAttribute("propertyType", type);
 
-        return "advanced-search-results";
+        return "properties/advanced-search-results";
     }
 }

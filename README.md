@@ -101,3 +101,281 @@ src/
 ```
 
 ---
+
+## Week 3
+
+### Creating a property - Created (201)
+
+**Request:**
+```
+POST /api/properties HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Cozy Studio in Antwerp",
+  "price": 185000.00,
+  "sizeSqM": 42,
+  "propertyType": "APARTMENT",
+  "available": true,
+  "imageUrl": null
+}
+```
+
+**Response:**
+```
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": 14,
+  "title": "Cozy Studio in Antwerp",
+  "listingDate": "2026-03-06",
+  "price": 185000.0,
+  "sizeSqM": 42,
+  "propertyType": "APARTMENT",
+  "available": true,
+  "imageUrl": null,
+  "luxury": false
+}
+```
+
+### Creating a property - Bad Request (400) — blank title
+
+**Request:**
+```
+POST /api/properties HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "",
+  "price": 185000.00,
+  "sizeSqM": 42,
+  "propertyType": "APARTMENT",
+  "available": true
+}
+```
+
+**Response:**
+```
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "status": 400,
+  "message": "title: Title is required",
+  "errorCode": "VALIDATION_ERROR",
+  "timestamp": "2026-03-06T14:30:00"
+}
+```
+
+### Creating a property - Bad Request (400) — negative price
+
+**Request:**
+```
+POST /api/properties HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Invalid Property",
+  "price": -50000,
+  "sizeSqM": 42,
+  "propertyType": "APARTMENT",
+  "available": true
+}
+```
+
+**Response:**
+```
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "status": 400,
+  "message": "price: Price must be greater than zero",
+  "errorCode": "VALIDATION_ERROR",
+  "timestamp": "2026-03-06T14:30:00"
+}
+```
+
+### Creating a property - Bad Request (400) — missing property type
+
+**Request:**
+```
+POST /api/properties HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "No Type Property",
+  "price": 200000,
+  "sizeSqM": 60,
+  "propertyType": null,
+  "available": true
+}
+```
+
+**Response:**
+```
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "status": 400,
+  "message": "propertyType: Property type is required",
+  "errorCode": "VALIDATION_ERROR",
+  "timestamp": "2026-03-06T14:30:00"
+}
+```
+
+### Updating a property - OK (200) — update price and availability
+
+**Request:**
+```
+PATCH /api/properties/1 HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+{
+  "price": 525000.00,
+  "available": false
+}
+```
+
+**Response:**
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "Modern City Apartment",
+  "listingDate": "2024-01-15",
+  "price": 525000.0,
+  "sizeSqM": 85,
+  "propertyType": "APARTMENT",
+  "available": false,
+  "imageUrl": "https://images.unsplash.com/...",
+  "luxury": false
+}
+```
+
+### Updating a property - OK (200) — update title only
+
+**Request:**
+```
+PATCH /api/properties/2 HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Renovated City Apartment"
+}
+```
+
+**Response:**
+```
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": 2,
+  "title": "Renovated City Apartment",
+  "listingDate": "2023-11-20",
+  "price": 320000.0,
+  "sizeSqM": 120,
+  "propertyType": "HOUSE",
+  "available": true,
+  "imageUrl": "https://images.unsplash.com/...",
+  "luxury": false
+}
+```
+
+### Updating a property - Bad Request (400) — empty title
+
+**Request:**
+```
+PATCH /api/properties/1 HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": ""
+}
+```
+
+**Response:**
+```
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "status": 400,
+  "message": "title: Title must be between 1 and 100 characters",
+  "errorCode": "VALIDATION_ERROR",
+  "timestamp": "2026-03-06T14:30:00"
+}
+```
+
+### Updating a property - Bad Request (400) — negative price
+
+**Request:**
+```
+PATCH /api/properties/1 HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+{
+  "price": -100
+}
+```
+
+**Response:**
+```
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "status": 400,
+  "message": "price: Price must be greater than zero",
+  "errorCode": "VALIDATION_ERROR",
+  "timestamp": "2026-03-06T14:30:00"
+}
+```
+
+### Updating a property - Not Found (404)
+
+**Request:**
+```
+PATCH /api/properties/99999 HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Accept: application/json
+
+{
+  "price": 300000
+}
+```
+
+**Response:**
+```
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{
+  "status": 404,
+  "message": "Property with id 99999 not found",
+  "errorCode": "RESOURCE_NOT_FOUND",
+  "timestamp": "2026-03-06T14:30:00"
+}
+```

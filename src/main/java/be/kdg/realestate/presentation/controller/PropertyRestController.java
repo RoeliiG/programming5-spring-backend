@@ -5,11 +5,15 @@ import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.service.AgentService;
 import be.kdg.realestate.business.service.PropertyService;
 import be.kdg.realestate.presentation.dto.AgentDto;
+import be.kdg.realestate.presentation.dto.CreatePropertyDto;
 import be.kdg.realestate.presentation.dto.PropertyDto;
+import be.kdg.realestate.presentation.dto.UpdatePropertyDto;
 import be.kdg.realestate.presentation.mapper.AgentMapper;
 import be.kdg.realestate.presentation.mapper.PropertyMapper;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -63,6 +67,29 @@ public class PropertyRestController {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.ok(agentMapper.toDtoList(agents));
+    }
+
+    @PostMapping
+    public ResponseEntity<PropertyDto> createProperty(@Valid @RequestBody CreatePropertyDto createDto) {
+        logger.debug("REST: creating property with title '{}'", createDto.title());
+        Property property = propertyMapper.toEntity(createDto);
+        propertyService.saveProperty(property);
+        return ResponseEntity.status(HttpStatus.CREATED).body(propertyMapper.toDto(property));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<PropertyDto> updateProperty(@PathVariable int id,
+                                                      @Valid @RequestBody UpdatePropertyDto updateDto) {
+        logger.debug("REST: updating property with ID {}", id);
+        Property updated = propertyService.updateProperty(
+                id,
+                updateDto.title(),
+                updateDto.price(),
+                updateDto.sizeSqM(),
+                updateDto.available(),
+                updateDto.imageUrl()
+        );
+        return ResponseEntity.ok(propertyMapper.toDto(updated));
     }
 
     @DeleteMapping("/{id}")

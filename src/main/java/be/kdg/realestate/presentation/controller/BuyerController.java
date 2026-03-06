@@ -36,7 +36,7 @@ public class BuyerController {
     public String listBuyers(Model model) {
         List<Buyer> buyers = buyerService.getAllBuyers();
         model.addAttribute("buyers", buyers);
-        return "buyers";
+        return "buyers/buyers";
     }
 
     @GetMapping("/{id}")
@@ -54,7 +54,7 @@ public class BuyerController {
 
         model.addAttribute("buyer", buyer);
         model.addAttribute("properties", properties);
-        return "buyer-details";
+        return "buyers/buyer-details";
     }
 
     @PostMapping("/{id}/delete")

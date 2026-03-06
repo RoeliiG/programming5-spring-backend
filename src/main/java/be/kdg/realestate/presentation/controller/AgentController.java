@@ -42,14 +42,14 @@ public class AgentController {
         model.addAttribute("searchName", name);
         model.addAttribute("searchExperience", minExperience);
 
-        return "agents";
+        return "agents/agents";
     }
 
     @GetMapping("/add")
     public String showAddForm(Model model) {
         model.addAttribute("agent", new AgentViewModel());
         model.addAttribute("agentTypes", AgentType.values());
-        return "add-agent";
+        return "agents/add-agent";
     }
 
     @GetMapping("/{id}")
@@ -69,7 +69,7 @@ public class AgentController {
         model.addAttribute("agent", agent);
         model.addAttribute("properties", properties);
 
-        return "agent-details";
+        return "agents/agent-details";
     }
 
     @PostMapping("/add")
@@ -83,7 +83,7 @@ public class AgentController {
                     bindingResult.getAllErrors());
 
             model.addAttribute("agentTypes", AgentType.values());
-            return "add-agent";
+            return "agents/add-agent";
         }
 
         Agent newAgent = agentViewModel.toDomain();
