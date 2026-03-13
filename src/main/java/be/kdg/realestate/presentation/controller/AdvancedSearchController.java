@@ -1,7 +1,7 @@
 package be.kdg.realestate.presentation.controller;
 
 import be.kdg.realestate.business.domain.Property;
-import be.kdg.realestate.business.domain.PropertyType;
+import be.kdg.realestate.business.domain.Enums.PropertyType;
 import be.kdg.realestate.business.service.PropertyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,5 +1,6 @@
 package be.kdg.realestate.business.domain;
 
+import be.kdg.realestate.business.domain.Enums.PropertyType;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;

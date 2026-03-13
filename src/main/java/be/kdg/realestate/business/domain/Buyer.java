@@ -1,7 +1,7 @@
 package be.kdg.realestate.business.domain;
 
+import be.kdg.realestate.business.domain.Enums.BuyerType;
 import be.kdg.realestate.business.domain.JoinTables.PropertyBuyer;
-import be.kdg.realestate.business.domain.JoinTables.PropertyBuyerId;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;

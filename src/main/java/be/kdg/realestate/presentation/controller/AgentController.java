@@ -1,7 +1,7 @@
 package be.kdg.realestate.presentation.controller;
 
 import be.kdg.realestate.business.domain.Agent;
-import be.kdg.realestate.business.domain.AgentType;
+import be.kdg.realestate.business.domain.Enums.AgentType;
 import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.service.AgentService;
 import be.kdg.realestate.business.service.PropertyService;

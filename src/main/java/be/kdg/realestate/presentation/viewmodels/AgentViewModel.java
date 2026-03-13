@@ -1,7 +1,7 @@
 package be.kdg.realestate.presentation.viewmodels;
 
 import be.kdg.realestate.business.domain.Agent;
-import be.kdg.realestate.business.domain.AgentType;
+import be.kdg.realestate.business.domain.Enums.AgentType;
 import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
 

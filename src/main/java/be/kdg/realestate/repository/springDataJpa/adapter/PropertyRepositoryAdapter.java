@@ -1,7 +1,7 @@
 package be.kdg.realestate.repository.springDataJpa.adapter;
 
 import be.kdg.realestate.business.domain.Property;
-import be.kdg.realestate.business.domain.PropertyType;
+import be.kdg.realestate.business.domain.Enums.PropertyType;
 import be.kdg.realestate.repository.PropertyRepository;
 import be.kdg.realestate.repository.springDataJpa.PropertyJpaRepository;
 import lombok.extern.slf4j.Slf4j;

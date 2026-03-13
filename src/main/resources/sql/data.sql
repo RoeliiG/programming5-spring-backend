@@ -1,5 +1,3 @@
-
-
 -- 1. INSERT AGENTS
 INSERT INTO agents (name, hire_date, years_experience, rating, agent_type, active, photo_url) VALUES
                                                                                                   ('Sarah Mitchell',  '2018-03-15', 7,  4.8, 'SALES',       TRUE,  'https://randomuser.me/api/portraits/women/44.jpg'),
@@ -84,3 +82,45 @@ INSERT INTO property_buyer (property_id, buyer_id) SELECT p.id, b.id FROM proper
 INSERT INTO property_buyer (property_id, buyer_id) SELECT p.id, b.id FROM properties p, buyers b WHERE p.title = 'Mountain View Chalet' AND b.name = 'Investment Group LLC';
 INSERT INTO property_buyer (property_id, buyer_id) SELECT p.id, b.id FROM properties p, buyers b WHERE p.title = 'Presidential Penthouse Suite' AND b.name = 'Global Invest SA';
 INSERT INTO property_buyer (property_id, buyer_id) SELECT p.id, b.id FROM properties p, buyers b WHERE p.title = 'Presidential Penthouse Suite' AND b.name = 'Investment Group LLC';
+
+
+
+
+-- 7. INSERT APP USERS
+-- ADMIN user: no agent or buyer link (pure admin account)
+INSERT INTO app_users (username, password, role, agent_id, buyer_id) VALUES
+    ('admin', '$2a$12$99qEqV.MX55mbrUapGcBaOe7vRAGqhiAbV4bcTtbFbQko4ic/U9ku', 'ADMIN', NULL, NULL);
+
+-- AGENT users: linked to their Agent row via subquery
+INSERT INTO app_users (username, password, role, agent_id, buyer_id)
+SELECT 'sarah.mitchell', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'AGENT', a.id, NULL
+FROM agents a WHERE a.name = 'Sarah Mitchell';
+
+INSERT INTO app_users (username, password, role, agent_id, buyer_id)
+SELECT 'michael.chen', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'AGENT', a.id, NULL
+FROM agents a WHERE a.name = 'Michael Chen';
+
+INSERT INTO app_users (username, password, role, agent_id, buyer_id)
+SELECT 'emma.rodriguez', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'AGENT', a.id, NULL
+FROM agents a WHERE a.name = 'Emma Rodriguez';
+
+INSERT INTO app_users (username, password, role, agent_id, buyer_id)
+SELECT 'andu', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'AGENT', a.id, NULL
+FROM agents a WHERE a.name = 'Andu';
+
+INSERT INTO app_users (username, password, role, agent_id, buyer_id)
+SELECT 'roeli', '$2a$12$kgKxKOIob/n.zQXxVatBU.yPinwZF86HFGH9x/UVKrRrCwx/.8yxe', 'AGENT', a.id, NULL
+FROM agents a WHERE a.name = 'Roeli';
+
+INSERT INTO app_users (username, password, role, agent_id, buyer_id)
+SELECT 'olivia.brown', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'AGENT', a.id, NULL
+FROM agents a WHERE a.name = 'Olivia Brown';
+
+-- BUYER users: linked to their Buyer row via subquery
+INSERT INTO app_users (username, password, role, agent_id, buyer_id)
+SELECT 'john.williams', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'BUYER', NULL, b.id
+FROM buyers b WHERE b.name = 'John Williams';
+
+INSERT INTO app_users (username, password, role, agent_id, buyer_id)
+SELECT 'maria.garcia', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'BUYER', NULL, b.id
+FROM buyers b WHERE b.name = 'Maria Garcia';

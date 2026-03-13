@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <th:block th:insert="~{fragments :: head}"/>
+    <title>Login – RealEstate Pro</title>
+</head>
+<body>
+
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container mt-5" style="max-width: 900px;">
+    <div class="row g-4">
+
+        <!-- Demo credentials panel -->
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title text-muted mb-3">
+                        <i class="bi bi-info-circle me-1"></i>Demo accounts
+                    </h6>
+                    <table class="table table-sm table-borderless mb-0 small">
+                        <thead><tr><th>Username</th><th>Password</th><th>Role</th></tr></thead>
+                        <tbody>
+                        <tr><td><code>admin</code></td><td><code>admin</code></td><td><span class="badge bg-danger">ADMIN</span></td></tr>
+                        <tr><td><code>sarah.mitchell</code></td><td><code>password</code></td><td><span class="badge bg-primary">AGENT</span></td></tr>
+                        <tr><td><code>michael.chen</code></td><td><code>password</code></td><td><span class="badge bg-primary">AGENT</span></td></tr>
+                        <tr><td><code>emma.rodriguez</code></td><td><code>password</code></td><td><span class="badge bg-primary">AGENT</span></td></tr>
+                        <tr><td><code>roeli</code></td><td><code>roeli</code></td><td><span class="badge bg-primary">AGENT</span></td></tr>
+                        <tr><td><code>john.williams</code></td><td><code>password</code></td><td><span class="badge bg-success">BUYER</span></td></tr>
+                        <tr><td><code>maria.garcia</code></td><td><code>password</code></td><td><span class="badge bg-success">BUYER</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login form -->
+        <div class="col-md-5">
+            <h2 class="mb-4"><i class="bi bi-box-arrow-in-right me-2"></i>Login</h2>
+
+            <div th:if="${param.error}" class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i>Invalid username or password.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success">
+                <i class="bi bi-check-circle me-2"></i>You have been logged out successfully.
+            </div>
+
+            <form th:action="@{/login}" method="POST">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input id="username" name="username" class="form-control"
+                           type="text" required autofocus autocomplete="username">
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input id="password" name="password" class="form-control"
+                           type="password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Log in
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

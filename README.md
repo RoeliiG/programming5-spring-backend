@@ -102,6 +102,35 @@ src/
 
 ---
 
+## Week 4 — Spring Security
+
+### Pages
+
+| Access | URL |
+|---|---|
+| [Public — Properties listing](http://localhost:8080/properties) | `http://localhost:8080/properties` |
+| [Requires login — Buyers listing](http://localhost:8080/buyers) | `http://localhost:8080/buyers` |
+
+The **property detail page** (`/properties/{id}`) is also public but shows **more information when logged in**: authenticated users see the full Interested Buyers table, while anonymous users see only a count and a prompt to log in.
+
+### Seed Users
+
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `admin` | ADMIN |
+| `sarah.mitchell` | `password` | AGENT |
+| `michael.chen` | `password` | AGENT |
+| `emma.rodriguez` | `password` | AGENT |
+| `andu` | `password` | AGENT |
+| `roeli` | `roeli` | AGENT |
+| `olivia.brown` | `password` | AGENT |
+| `john.williams` | `password` | BUYER |
+| `maria.garcia` | `password` | BUYER |
+
+All accounts are available on the login page at `/login`.
+
+---
+
 ## Week 3
 
 ### Creating a property - Created (201)

@@ -1,7 +1,7 @@
 package be.kdg.realestate.business.service;
 
 import be.kdg.realestate.business.domain.Property;
-import be.kdg.realestate.business.domain.PropertyType;
+import be.kdg.realestate.business.domain.Enums.PropertyType;
 import be.kdg.realestate.exception.RealEstateException;
 import be.kdg.realestate.exception.ResourceNotFoundException;
 import be.kdg.realestate.repository.PropertyRepository;

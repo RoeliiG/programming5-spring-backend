@@ -1,7 +1,7 @@
 package be.kdg.realestate.business.service;
 
 import be.kdg.realestate.business.domain.Buyer;
-import be.kdg.realestate.business.domain.BuyerType;
+import be.kdg.realestate.business.domain.Enums.BuyerType;
 import be.kdg.realestate.repository.BuyerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,7 +1,7 @@
 package be.kdg.realestate.repository;
 
 import be.kdg.realestate.business.domain.Property;
-import be.kdg.realestate.business.domain.PropertyType;
+import be.kdg.realestate.business.domain.Enums.PropertyType;
 
 import java.util.List;
 import java.util.Optional;

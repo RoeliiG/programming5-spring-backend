@@ -1,7 +1,7 @@
 package be.kdg.realestate.repository.springDataJpa;
 
 import be.kdg.realestate.business.domain.Buyer;
-import be.kdg.realestate.business.domain.BuyerType;
+import be.kdg.realestate.business.domain.Enums.BuyerType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

@@ -1,4 +1,4 @@
-package be.kdg.realestate.business.domain;
+package be.kdg.realestate.business.domain.Enums;
 
 public enum AgentType {
     SALES,

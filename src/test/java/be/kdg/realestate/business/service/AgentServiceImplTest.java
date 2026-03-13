@@ -1,6 +1,8 @@
 package be.kdg.realestate.business.service;
 
 import be.kdg.realestate.business.domain.*;
+import be.kdg.realestate.business.domain.Enums.AgentType;
+import be.kdg.realestate.business.domain.Enums.PropertyType;
 import be.kdg.realestate.business.domain.JoinTables.PropertyAgent;
 import be.kdg.realestate.exception.RealEstateException;
 import be.kdg.realestate.exception.ResourceNotFoundException;

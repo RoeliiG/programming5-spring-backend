@@ -1,5 +1,6 @@
 package be.kdg.realestate.business.domain;
 
+import be.kdg.realestate.business.domain.Enums.AgentType;
 import be.kdg.realestate.business.domain.JoinTables.PropertyAgent;
 import jakarta.persistence.*;
 
