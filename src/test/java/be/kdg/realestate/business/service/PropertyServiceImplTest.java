@@ -3,6 +3,7 @@ package be.kdg.realestate.business.service;
 import be.kdg.realestate.business.domain.*;
 import be.kdg.realestate.business.domain.Enums.BuyerType;
 import be.kdg.realestate.business.domain.Enums.PropertyType;
+import be.kdg.realestate.business.domain.Enums.Role;
 import be.kdg.realestate.business.domain.JoinTables.PropertyBuyer;
 import be.kdg.realestate.exception.RealEstateException;
 import be.kdg.realestate.exception.ResourceNotFoundException;
@@ -59,7 +60,7 @@ class PropertyServiceImplTest {
 
     @Test
     void getPropertyByIdThrowsWhenPropertyDoesNotExist() {
-        when(propertyRepository.findById(99)).thenReturn(null);
+        when(propertyRepository.findByIdWithOwner(99)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> propertyService.getPropertyById(99));
     }
@@ -92,7 +93,8 @@ class PropertyServiceImplTest {
 
         when(propertyRepository.findByIdWithBuyers(1)).thenReturn(Optional.of(property));
 
-        assertThrows(RealEstateException.class, () -> propertyService.deleteProperty(1));
+        AppUser admin = buildAdmin();
+        assertThrows(RealEstateException.class, () -> propertyService.deleteProperty(1, admin));
         verify(propertyRepository, never()).deleteById(1);
     }
 
@@ -101,9 +103,13 @@ class PropertyServiceImplTest {
         Property property = buildProperty(1, 300000);
         when(propertyRepository.findByIdWithBuyers(1)).thenReturn(Optional.of(property));
 
-        propertyService.deleteProperty(1);
+        propertyService.deleteProperty(1, buildAdmin());
 
         verify(propertyRepository).deleteById(1);
+    }
+
+    private static AppUser buildAdmin() {
+        return new AppUser("admin", "hashed", Role.ADMIN);
     }
 
     private static Property buildProperty(int id, double price) {

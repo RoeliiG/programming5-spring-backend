@@ -1,9 +1,11 @@
 package be.kdg.realestate.presentation.controller;
 
 import be.kdg.realestate.business.domain.Agent;
+import be.kdg.realestate.business.domain.AppUser;
 import be.kdg.realestate.business.domain.Buyer;
-import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.domain.Enums.PropertyType;
+import be.kdg.realestate.business.domain.Enums.Role;
+import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.service.AgentService;
 import be.kdg.realestate.business.service.BuyerService;
 import be.kdg.realestate.business.service.PropertyService;
@@ -15,6 +17,8 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -100,6 +104,7 @@ public class PropertyController {
                               Model model,
                               @RequestParam(required = false) List<Integer> agentIds,
                               @RequestParam(required = false) List<Integer> buyerIds,
+                              @AuthenticationPrincipal AppUser currentUser,
                               RedirectAttributes redirectAttributes) {
         logger.debug("Handling add property form submit");
 
@@ -112,9 +117,9 @@ public class PropertyController {
 
         Property newProperty = propertyViewModel.toDomain();
 
-        // Saves the property first so it gets an ID, then links agents and buyers.
+        // Saves the property, links agents/buyers, and records the creator as owner.
         propertyService.savePropertyWithAssociations(newProperty, agentIds, buyerIds,
-                agentService, buyerService);
+                agentService, buyerService, currentUser);
 
         logger.info("Successfully added property: {}", newProperty.getTitle());
         redirectAttributes.addFlashAttribute("successMessage",
@@ -123,7 +128,9 @@ public class PropertyController {
     }
 
     @GetMapping("/{id}")
-    public String showPropertyDetails(@PathVariable int id, Model model) {
+    public String showPropertyDetails(@PathVariable int id,
+                                      @AuthenticationPrincipal AppUser currentUser,
+                                      Model model) {
         logger.debug("Fetching property details for ID: {}", id);
 
         Property property = propertyService.getPropertyById(id);
@@ -133,17 +140,32 @@ public class PropertyController {
         logger.debug("Property {} has {} agents and {} interested buyers",
                 id, agents.size(), buyers.size());
 
+        // Determine if the current user can edit/delete this property
+        boolean canEdit = false;
+        if (currentUser != null) {
+            canEdit = currentUser.getRole() == Role.ADMIN
+                    || (property.getOwner() != null
+                    && property.getOwner().getId() == currentUser.getId());
+        }
+
         model.addAttribute("property", property);
         model.addAttribute("agents", agents);
         model.addAttribute("buyers", buyers);
+        model.addAttribute("canEdit", canEdit);
         return "properties/property-details";
     }
 
     @PostMapping("/{id}/delete")
-    public String deleteProperty(@PathVariable int id, RedirectAttributes redirectAttributes) {
+    public String deleteProperty(@PathVariable int id,
+                                 @AuthenticationPrincipal AppUser currentUser,
+                                 RedirectAttributes redirectAttributes) {
         logger.debug("Attempting to delete property with ID: {}", id);
-        propertyService.deleteProperty(id);
-        redirectAttributes.addFlashAttribute("successMessage", "Property deleted successfully!");
+        try {
+            propertyService.deleteProperty(id, currentUser);
+            redirectAttributes.addFlashAttribute("successMessage", "Property deleted successfully!");
+        } catch (AccessDeniedException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/properties";
     }
 }

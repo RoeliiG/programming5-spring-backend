@@ -66,6 +66,11 @@ public class PropertyRepositoryAdapter implements PropertyRepository {
     }
 
     @Override
+    public Optional<Property> findByIdWithOwner(int id) {
+        return propertyJpaRepository.findByIdWithOwner(id);
+    }
+
+    @Override
     public void save(Property property) {
         propertyJpaRepository.save(property);
     }

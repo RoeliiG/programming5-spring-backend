@@ -1,13 +1,16 @@
 package be.kdg.realestate.business.service;
 
+import be.kdg.realestate.business.domain.AppUser;
 import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.domain.Enums.PropertyType;
+import be.kdg.realestate.business.domain.Enums.Role;
 import be.kdg.realestate.exception.RealEstateException;
 import be.kdg.realestate.exception.ResourceNotFoundException;
 import be.kdg.realestate.repository.PropertyRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -86,12 +89,12 @@ public class PropertyServiceImpl implements PropertyService {
     @Transactional(readOnly = true)
     public Property getPropertyById(int id) {
         logger.debug("Fetching property by ID: {}", id);
-        Property property = propertyRepository.findById(id);
-        if (property == null) {
-            logger.warn("Property with ID {} not found", id);
-            throw new ResourceNotFoundException("Property", id);
-        }
-        return property;
+        // Use JOIN FETCH so owner is available after transaction closes
+        return propertyRepository.findByIdWithOwner(id)
+                .orElseThrow(() -> {
+                    logger.warn("Property with ID {} not found", id);
+                    return new ResourceNotFoundException("Property", id);
+                });
     }
 
     @Override
@@ -120,7 +123,11 @@ public class PropertyServiceImpl implements PropertyService {
                                              List<Integer> agentIds,
                                              List<Integer> buyerIds,
                                              AgentService agentService,
-                                             BuyerService buyerService) {
+                                             BuyerService buyerService,
+                                             AppUser owner) {
+        // Set the owner before saving
+        property.setOwner(owner);
+
         // Save to get a database generated ID
         saveProperty(property);
 
@@ -161,13 +168,15 @@ public class PropertyServiceImpl implements PropertyService {
 
     @Override
     @Transactional
-    public Property updateProperty(int id, String title, Double price, Integer sizeSqM, Boolean available, String imageUrl) {
+    public Property updateProperty(int id, String title, Double price, Integer sizeSqM,
+                                   Boolean available, String imageUrl, AppUser requestingUser) {
         logger.debug("Updating property with ID: {}", id);
 
-        Property property = propertyRepository.findById(id);
-        if (property == null) {
-            throw new ResourceNotFoundException("Property", id);
-        }
+        Property property = propertyRepository.findByIdWithOwner(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Property", id));
+
+        // Ownership check
+        checkOwnerOrAdmin(property, requestingUser, "update");
 
         if (title != null) {
             property.setTitle(title);
@@ -198,12 +207,15 @@ public class PropertyServiceImpl implements PropertyService {
 
     @Override
     @Transactional
-    public void deleteProperty(int id) {
+    public void deleteProperty(int id, AppUser requestingUser) {
         logger.debug("Attempting to delete property with ID: {}", id);
 
-        //  JOIN FETCH loads property with buyers
+        // JOIN FETCH loads property with buyers and owner
         Property property = propertyRepository.findByIdWithBuyers(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Property", id));
+
+        // Ownership check
+        checkOwnerOrAdmin(property, requestingUser, "delete");
 
         if (!property.getPropertyBuyers().isEmpty()) {
             logger.warn("Cannot delete property {} - has {} interested buyers",
@@ -217,5 +229,23 @@ public class PropertyServiceImpl implements PropertyService {
 
         propertyRepository.deleteById(id);
         logger.info("Property with ID {} deleted successfully", id);
+    }
+
+    // ---- helper ----
+
+    private void checkOwnerOrAdmin(Property property, AppUser requestingUser, String action) {
+        if (requestingUser == null) {
+            throw new AccessDeniedException("Authentication required to " + action + " a property.");
+        }
+        if (requestingUser.getRole() == Role.ADMIN) {
+            return; // ADMIN can do anything
+        }
+        AppUser owner = property.getOwner();
+        if (owner == null || owner.getId() != requestingUser.getId()) {
+            logger.warn("User '{}' attempted to {} property '{}' they do not own",
+                    requestingUser.getUsername(), action, property.getId());
+            throw new AccessDeniedException(
+                    "You can only " + action + " properties that you have listed.");
+        }
     }
 }

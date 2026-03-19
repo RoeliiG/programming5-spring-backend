@@ -1,11 +1,13 @@
 package be.kdg.realestate.presentation.controller;
 
 import be.kdg.realestate.business.domain.Agent;
+import be.kdg.realestate.business.domain.AppUser;
 import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.service.AgentService;
 import be.kdg.realestate.business.service.PropertyService;
 import be.kdg.realestate.presentation.dto.AgentDto;
 import be.kdg.realestate.presentation.dto.CreatePropertyDto;
+import be.kdg.realestate.presentation.dto.ErrorDto;
 import be.kdg.realestate.presentation.dto.PropertyDto;
 import be.kdg.realestate.presentation.dto.UpdatePropertyDto;
 import be.kdg.realestate.presentation.mapper.AgentMapper;
@@ -15,6 +17,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -69,33 +73,76 @@ public class PropertyRestController {
         return ResponseEntity.ok(agentMapper.toDtoList(agents));
     }
 
+    /**
+     * Create a new property. Requires authentication (AGENT or ADMIN).
+     * The current user becomes the owner of the created property.
+     */
     @PostMapping
-    public ResponseEntity<PropertyDto> createProperty(@Valid @RequestBody CreatePropertyDto createDto) {
+    public ResponseEntity<?> createProperty(@Valid @RequestBody CreatePropertyDto createDto,
+                                            @AuthenticationPrincipal AppUser currentUser) {
         logger.debug("REST: creating property with title '{}'", createDto.title());
+
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ErrorDto(401, "Authentication required to create a property.", "UNAUTHORIZED"));
+        }
+
         Property property = propertyMapper.toEntity(createDto);
+        property.setOwner(currentUser);
         propertyService.saveProperty(property);
         return ResponseEntity.status(HttpStatus.CREATED).body(propertyMapper.toDto(property));
     }
 
+    /**
+     * Partially update a property. Requires the requesting user to be the owner or ADMIN.
+     */
     @PatchMapping("/{id}")
-    public ResponseEntity<PropertyDto> updateProperty(@PathVariable int id,
-                                                      @Valid @RequestBody UpdatePropertyDto updateDto) {
+    public ResponseEntity<?> updateProperty(@PathVariable int id,
+                                            @Valid @RequestBody UpdatePropertyDto updateDto,
+                                            @AuthenticationPrincipal AppUser currentUser) {
         logger.debug("REST: updating property with ID {}", id);
-        Property updated = propertyService.updateProperty(
-                id,
-                updateDto.title(),
-                updateDto.price(),
-                updateDto.sizeSqM(),
-                updateDto.available(),
-                updateDto.imageUrl()
-        );
-        return ResponseEntity.ok(propertyMapper.toDto(updated));
+
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ErrorDto(401, "Authentication required.", "UNAUTHORIZED"));
+        }
+
+        try {
+            Property updated = propertyService.updateProperty(
+                    id,
+                    updateDto.title(),
+                    updateDto.price(),
+                    updateDto.sizeSqM(),
+                    updateDto.available(),
+                    updateDto.imageUrl(),
+                    currentUser
+            );
+            return ResponseEntity.ok(propertyMapper.toDto(updated));
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ErrorDto(403, e.getMessage(), "FORBIDDEN"));
+        }
     }
 
+    /**
+     * Delete a property. Requires the requesting user to be the owner or ADMIN.
+     */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProperty(@PathVariable int id) {
+    public ResponseEntity<?> deleteProperty(@PathVariable int id,
+                                            @AuthenticationPrincipal AppUser currentUser) {
         logger.debug("REST: deleting property with ID {}", id);
-        propertyService.deleteProperty(id);
-        return ResponseEntity.noContent().build();
+
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ErrorDto(401, "Authentication required.", "UNAUTHORIZED"));
+        }
+
+        try {
+            propertyService.deleteProperty(id, currentUser);
+            return ResponseEntity.noContent().build();
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ErrorDto(403, e.getMessage(), "FORBIDDEN"));
+        }
     }
 }

@@ -220,24 +220,34 @@
                     <div id="edit-feedback"></div>
 
                     <!-- Action Buttons -->
-                    <div class="mt-4 d-flex gap-2">
+                    <div class="mt-4 d-flex gap-2 flex-wrap">
                         <a th:href="@{/properties}" class="btn btn-outline-primary">
                             <i class="bi bi-arrow-left me-2"></i>
                             <span th:text="#{common.back}">Back to Properties</span>
                         </a>
-                        <button id="btn-edit-property" type="button" class="btn btn-outline-warning">
-                            <i class="bi bi-pencil me-2"></i>Edit
-                        </button>
-                        <button id="btn-save-property" type="button" class="btn btn-success" style="display:none">
-                            <i class="bi bi-check-lg me-2"></i>Save
-                        </button>
-                        <button id="btn-cancel-edit" type="button" class="btn btn-outline-secondary"
-                                style="display:none">
-                            <i class="bi bi-x-lg me-2"></i>Cancel
-                        </button>
-                        <button id="btn-delete-property" type="button" class="btn btn-outline-danger">
-                            <i class="bi bi-trash me-2"></i>Delete Property
-                        </button>
+
+                        <!-- Edit/Delete: only shown to the property owner or ADMIN -->
+                        <th:block th:if="${canEdit}">
+                            <button id="btn-edit-property" type="button" class="btn btn-outline-warning">
+                                <i class="bi bi-pencil me-2"></i>Edit
+                            </button>
+                            <button id="btn-save-property" type="button" class="btn btn-success" style="display:none">
+                                <i class="bi bi-check-lg me-2"></i>Save
+                            </button>
+                            <button id="btn-cancel-edit" type="button" class="btn btn-outline-secondary"
+                                    style="display:none">
+                                <i class="bi bi-x-lg me-2"></i>Cancel
+                            </button>
+                            <button id="btn-delete-property" type="button" class="btn btn-outline-danger">
+                                <i class="bi bi-trash me-2"></i>Delete Property
+                            </button>
+                        </th:block>
+
+                        <!-- Hint for non-owners -->
+                        <span th:if="${!canEdit and #authorization.expression('isAuthenticated()')}"
+                              class="text-muted small align-self-center">
+                            <i class="bi bi-lock me-1"></i>Only the listing owner can edit or delete this property.
+                        </span>
                     </div>
                 </div>
             </div>

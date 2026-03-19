@@ -1,5 +1,6 @@
 package be.kdg.realestate.business.service;
 
+import be.kdg.realestate.business.domain.AppUser;
 import be.kdg.realestate.business.domain.Property;
 import be.kdg.realestate.business.domain.Enums.PropertyType;
 
@@ -24,21 +25,27 @@ public interface PropertyService {
     void saveProperty(Property property);
 
     /**
-     * Saves a new property and links it to the given agents and buyers in a single transaction.
-     * Keeping association management at the service layer ensures the transactional boundary
-     * is correct and the entity IDs are available when building the join records.
+     * Saves a new property, links agents/buyers, and records the creator as owner.
      */
     void savePropertyWithAssociations(Property property,
                                       List<Integer> agentIds,
                                       List<Integer> buyerIds,
                                       AgentService agentService,
-                                      BuyerService buyerService);
+                                      BuyerService buyerService,
+                                      AppUser owner);
 
     List<Property> getPropertiesByAgentId(int agentId);
 
     List<Property> getPropertiesByBuyerId(int buyerId);
 
-    Property updateProperty(int id, String title, Double price, Integer sizeSqM, Boolean available, String imageUrl);
+    /**
+     * Partially updates a property. Throws AccessDeniedException if requestingUser is not owner/ADMIN.
+     */
+    Property updateProperty(int id, String title, Double price, Integer sizeSqM,
+                            Boolean available, String imageUrl, AppUser requestingUser);
 
-    void deleteProperty(int id);
+    /**
+     * Deletes a property. Throws AccessDeniedException if requestingUser is not owner/ADMIN.
+     */
+    void deleteProperty(int id, AppUser requestingUser);
 }

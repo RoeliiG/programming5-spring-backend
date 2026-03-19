@@ -124,3 +124,48 @@ FROM buyers b WHERE b.name = 'John Williams';
 INSERT INTO app_users (username, password, role, agent_id, buyer_id)
 SELECT 'maria.garcia', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'BUYER', NULL, b.id
 FROM buyers b WHERE b.name = 'Maria Garcia';
+
+
+-- 8. ASSIGN PROPERTY OWNERS (set owner_id to matching agent user, fall back to admin)
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'sarah.mitchell')
+WHERE title = 'Modern Loft Downtown';
+
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'emma.rodriguez')
+WHERE title = 'Cozy Suburban House';
+
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'andu')
+WHERE title = 'Downtown Office Space';
+
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'olivia.brown')
+WHERE title = 'Penthouse Suite Central';
+
+-- Lisa Anderson has no app user — assign to admin
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'admin')
+WHERE title = 'Family House with Garden';
+
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'sarah.mitchell')
+WHERE title = 'Riverside Apartment';
+
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'roeli')
+WHERE title = 'Industrial Warehouse Complex';
+
+-- Jakub Nowak has no app user — assign to admin
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'admin')
+WHERE title = 'Country-side Farmhouse';
+
+-- Tom Janssens has no app user — assign to admin
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'admin')
+WHERE title = 'City Center Retail Space';
+
+-- Hannah Müller has no app user — assign to admin
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'admin')
+WHERE title = 'Seaside Studio Apartment';
+
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'michael.chen')
+WHERE title = 'Luxury Beachfront Villa';
+
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'roeli')
+WHERE title = 'Mountain View Chalet';
+
+UPDATE properties SET owner_id = (SELECT u.id FROM app_users u WHERE u.username = 'olivia.brown')
+WHERE title = 'Presidential Penthouse Suite';

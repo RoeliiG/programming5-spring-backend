@@ -44,6 +44,11 @@ public class Property {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    /** The AppUser who created/owns this property. Null for admin-seeded records. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    private AppUser owner;
+
     /**
      * Refactored from @ManyToMany
      * Cascade PERSIST+MERGE is used when agents are added to a property via addAgent(), the PropertyAgent join records must be persisted/merged together with the property in the same transaction.
@@ -131,6 +136,14 @@ public class Property {
 
     public String getImageUrl() {
         return imageUrl;
+    }
+
+    public AppUser getOwner() {
+        return owner;
+    }
+
+    public void setOwner(AppUser owner) {
+        this.owner = owner;
     }
 
     // Raw accessors to the join enteties

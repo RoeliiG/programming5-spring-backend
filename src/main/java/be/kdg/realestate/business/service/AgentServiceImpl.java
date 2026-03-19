@@ -107,8 +107,7 @@ public class AgentServiceImpl implements AgentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Agent", id));
 
         if (!agent.getPropertyAgents().isEmpty()) {
-            logger.warn("Cannot delete agent {} - has {} assigned properties", id,
-                    agent.getPropertyAgents().size());
+            logger.warn("Cannot delete agent {} - has {} assigned properties", id, agent.getPropertyAgents().size());
             throw new RealEstateException(
                     String.format("Cannot delete agent '%s' - they are managing %d properties. " +
                                     "Please reassign these properties first.",

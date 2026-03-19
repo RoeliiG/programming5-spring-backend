@@ -1,0 +1,35 @@
+Project - week 5
+Implement at least two different roles.
+The roles should have different access rights within your application. These access rights should differ from those of unauthenticated users (the third category of users).
+Add users with different roles to your seeding routine.
+The user should be implemented as a persisted entity with at least one association with another domain entity (choose the entity for which you have implemented create, update, and delete features).
+Only a signed-in user can create a new record of that entity. The user will become connected to that specific record when making such a record.
+Ensure that unauthenticated users can create no such associations or records.
+Ensure that updating and deleting records is only allowed by the individual user associated with that specific record and the administrator.
+Visually, your application should hide actions/links/pages that a user cannot access. The backend must also verify if the client can take such actions.
+Update your seeding so that your users already have a couple of associated records when starting the application for the first time.
+The REST API and Ajax features should work as before.
+At least one action of your web API should require authentication (one that modifies state).
+Protect your web application against CSRF.
+Create a consistent and meaningful implementation that makes sense to users, and that can easily be verified for correctness.
+For example, it doesn't make sense to require authentication to create records while not requiring authentication to delete records.
+For example, it may not make sense to associate an owner (user) with an entity while allowing any user to update/delete that entity.
+Even though the description above mentions "at least one" a couple of times, it may not make sense to implement precisely one of those requirements.
+README.md
+List the users that have been added to your seeding step.
+Mention each user's login and password as well as their role.
+Give an overview of the different roles of your application and which actions each type of user can (not) take: unauthenticated users, the first role, and the second role.
+Specify which information you've hidden for unauthenticated users. Include a link to this page.
+Specify how users are related to other entities and who can update/access that information. Include a link to this page. This information may be already covered by explaining the different roles.
+
+Core Requirements
+The implementation of "complex authorization" is essential to your implementation.
+On the one hand, you need functioning roles.
+On the other hand, it is essential to associate individual users with individual records. Two users with the same role may not be allowed to modify the same record.
+
+Examination Interview Competencies
+You can explain and demonstrate how "complex authorization" is implemented in your application.
+You can explain the difference between server-side authorization and showing/hiding UI elements on the client side. You can explain the point of server-side authorization and showing/hiding UI elements on the client side.
+You can list best practices concerning the authorization and authentication of a REST API, considering REST principles.
+You can explain how cookies work and what their use is. You can write HTTP messages that obtain and transmit cookies successfully.
+You can explain how a CSRF attack works, where the problem lies, and how to fix it for MVC and the API. You can explain the workings of your solution, and you can use HTTP messages to demonstrate successful calls to CSRF-protected endpoints.

@@ -24,6 +24,8 @@ public interface PropertyRepository {
 
     Optional<Property> findByIdWithBuyers(int id);
 
+    Optional<Property> findByIdWithOwner(int id);
+
     void save(Property property);
 
     void saveAll(List<Property> properties);

@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      class="h-100">
 <head th:replace="~{fragments :: head}">
     <title>Properties</title>
 </head>
@@ -30,7 +32,9 @@
             <span th:text="#{properties.title}">All Properties</span>
         </h1>
         <div class="d-flex gap-2">
-            <button class="btn btn-success" type="button" data-bs-toggle="collapse" data-bs-target="#add-property-panel">
+            <button sec:authorize="hasAnyRole('AGENT','ADMIN')"
+                    class="btn btn-success" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#add-property-panel">
                 <i class="bi bi-plus-circle me-2"></i>Add Property
             </button>
             <a th:href="@{/properties/advanced/search}" class="btn btn-outline-primary">
@@ -40,8 +44,8 @@
         </div>
     </div>
 
-    <!-- Add Property Panel (collapsible) -->
-    <div class="collapse mb-4" id="add-property-panel">
+    <!-- Add Property Panel (collapsible) — AGENT/ADMIN only -->
+    <div sec:authorize="hasAnyRole('AGENT','ADMIN')" class="collapse mb-4" id="add-property-panel">
         <div class="card shadow-sm border-success">
             <div class="card-body">
                 <h5 class="card-title">
@@ -193,7 +197,10 @@
                             <span th:text="#{properties.viewDetails}">View Details</span>
                         </a>
 
-                        <form th:action="@{|/properties/${property.id}/delete|}" method="post" class="mt-2 d-inline">
+                        <!-- Delete shown only to AGENT/ADMIN; ownership enforced server-side -->
+                        <form sec:authorize="hasAnyRole('AGENT','ADMIN')"
+                              th:action="@{|/properties/${property.id}/delete|}" method="post"
+                              class="mt-2 d-inline">
                             <button type="submit" class="btn btn-sm btn-outline-danger"
                                     onclick="return confirm('Delete this property?');">
                                 <i class="bi bi-trash"></i>

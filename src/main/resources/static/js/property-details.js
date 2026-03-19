@@ -149,7 +149,8 @@ async function saveChanges(propertyId, originalValues) {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json'
+                'Accept': 'application/json',
+                'X-XSRF-TOKEN': getCsrfToken()
             },
             body: JSON.stringify(patch)
         });
@@ -233,7 +234,8 @@ async function deleteProperty(propertyId) {
 
     try {
         const resp = await fetch(`/api/properties/${propertyId}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            headers: { 'X-XSRF-TOKEN': getCsrfToken() }
         });
 
         if (resp.status === 204) {
@@ -273,4 +275,10 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+/** Reads the XSRF-TOKEN cookie set by Spring Security's CookieCsrfTokenRepository. */
+function getCsrfToken() {
+    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
 }

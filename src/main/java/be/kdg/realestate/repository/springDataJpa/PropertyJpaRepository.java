@@ -34,6 +34,9 @@ public interface PropertyJpaRepository extends JpaRepository<Property, Integer> 
 
     Long countByPropertyType(PropertyType type);
 
-    @Query("SELECT p FROM Property p LEFT JOIN FETCH p.propertyBuyers pb LEFT JOIN FETCH pb.buyer WHERE p.id = :id")
+    @Query("SELECT p FROM Property p LEFT JOIN FETCH p.propertyBuyers pb LEFT JOIN FETCH pb.buyer LEFT JOIN FETCH p.owner WHERE p.id = :id")
     Optional<Property> findByIdWithBuyers(@Param("id") int id);
+
+    @Query("SELECT p FROM Property p LEFT JOIN FETCH p.owner WHERE p.id = :id")
+    Optional<Property> findByIdWithOwner(@Param("id") int id);
 }

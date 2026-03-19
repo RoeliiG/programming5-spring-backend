@@ -55,8 +55,8 @@
                 </li>
 
 
-                <!-- Add New: only shown when logged in -->
-                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                <!-- Add New: only shown to AGENT and ADMIN -->
+                <li class="nav-item dropdown" sec:authorize="hasAnyRole('AGENT','ADMIN')">
                     <a class="nav-link dropdown-toggle" href="#" role="button"
                        data-bs-toggle="dropdown">
                         <i class="bi bi-plus-circle me-1"></i>Add New
