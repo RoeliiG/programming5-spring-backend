@@ -64,9 +64,19 @@ The app will be available at **http://localhost:8080**.
 The schema is created automatically on startup and seed data is loaded from `src/main/resources/sql/data.sql`.
 
 ### 4. Run the tests
+Tests run against a **separate** PostgreSQL database so they never touch dev/prod data. Start it once, then run the suite:
 ```bash
+docker-compose -f docker-compose.test.yml up -d
 .\gradlew test
 ```
+The test database runs on port `5051` (`realestate-test`, user/password `springtest`). No extra flag is needed: every integration test is annotated `@ActiveProfiles("test")`, so `./gradlew test` automatically uses `src/test/resources/application-test.properties`.
+
+**Spring profiles**
+
+| Profile | Config file | Purpose |
+|---|---|---|
+| *(default)* | `application.properties` | Dev/prod: DB on `5050`, schema created and seeded from `sql/data.sql`. |
+| `test` | `application-test.properties` | Tests: throwaway DB on `5051`, `ddl-auto=create-drop`, **no** seeding (`spring.sql.init.mode=never`). Tests build their own data via `TestHelper`. |
 
 ---
 
@@ -81,6 +91,34 @@ Default connection settings (from `src/main/resources/application.properties`):
 
 ---
 
+## Testing
+All tests run with a single command against the `test` profile (see [Run the tests](#4-run-the-tests)):
+```bash
+docker-compose -f docker-compose.test.yml up -d
+.\gradlew test
+```
+
+Test classes by category:
+
+| Category | Class(es) |
+|---|---|
+| Repository integration tests | `PropertyRepositoryIntegrationTest`, `AppUserRepositoryIntegrationTest` |
+| Service integration tests | `PropertyServiceIntegrationTest` |
+| **API integration tests** | `PropertyApiIntegrationTest` |
+| **MVC integration tests** | `PropertyMvcIntegrationTest` |
+| **Role verification tests** | `PropertyAuthorizationTest` |
+| Service unit tests (Mockito) | `AgentServiceImplTest`, `BuyerServiceImplTest`, `PropertyServiceImplTest` |
+
+### Code coverage
+Run the suite with coverage in IntelliJ (**Run → Run 'All Tests' with Coverage**) to see which packages
+and classes are exercised:
+
+![Code coverage](images/coverage.png)
+
+> _Add the screenshot at `images/coverage.png` (package and class names must be visible)._
+
+---
+
 ## Project Structure
 ```
 src/
@@ -88,7 +126,7 @@ src/
 │   ├── java/be/kdg/realestate/
 │   │   ├── business/domain/        # JPA entities & enums
 │   │   ├── business/service/       # Service interfaces & implementations
-│   │   ├── repository/             # Generic repository interfaces & JPA adapters
+│   │   ├── repository/             # Spring Data JPA repositories
 │   │   ├── presentation/           # Controllers, ViewModels, Converters, DTOs, Mappers
 │   │   └── exception/              # Custom exceptions & global handler
 │   └── resources/
