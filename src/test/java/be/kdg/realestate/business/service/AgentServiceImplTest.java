@@ -53,7 +53,7 @@ class AgentServiceImplTest {
 
     @Test
     void getAgentByIdThrowsWhenAgentDoesNotExist() {
-        when(agentRepository.findById(10)).thenReturn(null);
+        when(agentRepository.findById(10)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> agentService.getAgentById(10));
     }

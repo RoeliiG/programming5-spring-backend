@@ -1,27 +1,20 @@
 package be.kdg.realestate.repository;
 
 import be.kdg.realestate.business.domain.Agent;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface AgentRepository {
+@Repository
+public interface AgentRepository extends JpaRepository<Agent, Integer> {
 
-    List<Agent> findAll();
+    @Query("SELECT DISTINCT a FROM Agent a JOIN a.propertyAgents pa WHERE pa.id.propertyId = :propertyId")
+    List<Agent> findByPropertyId(@Param("propertyId") int propertyId);
 
-    List<Agent> findByNameContaining(String namePart);
-
-    List<Agent> findByMinExperience(int minYears);
-
-    Agent findById(int id);
-
-    Optional<Agent> findByIdWithProperties(int id);
-
-    void save(Agent agent);
-
-    void saveAll(List<Agent> agents);
-
-    void deleteById(int id);
-
-    List<Agent> findByPropertyId(int propertyId);
+    @Query("SELECT a FROM Agent a LEFT JOIN FETCH a.propertyAgents pa LEFT JOIN FETCH pa.property WHERE a.id = :id")
+    Optional<Agent> findByIdWithProperties(@Param("id") int id);
 }

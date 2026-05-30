@@ -1,23 +1,20 @@
 package be.kdg.realestate.repository;
 
 import be.kdg.realestate.business.domain.Buyer;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface BuyerRepository {
+@Repository
+public interface BuyerRepository extends JpaRepository<Buyer, Integer> {
 
-    List<Buyer> findAll();
+    @Query("SELECT DISTINCT b FROM Buyer b JOIN b.propertyBuyers pb WHERE pb.id.propertyId = :propertyId")
+    List<Buyer> findByPropertyId(@Param("propertyId") int propertyId);
 
-    Buyer findById(int id);
-
-    Optional<Buyer> findByIdWithProperties(int id);
-
-    void save(Buyer buyer);
-
-    void saveAll(List<Buyer> buyers);
-
-    void deleteById(int id);
-
-    List<Buyer> findByPropertyId(int propertyId);
+    @Query("SELECT b FROM Buyer b LEFT JOIN FETCH b.propertyBuyers pb LEFT JOIN FETCH pb.property WHERE b.id = :id")
+    Optional<Buyer> findByIdWithProperties(@Param("id") int id);
 }

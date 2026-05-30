@@ -62,12 +62,11 @@ public class AgentServiceImpl implements AgentService {
     @Transactional(readOnly = true)
     public Agent getAgentById(int id) {
         logger.debug("Fetching agent by ID: {}", id);
-        Agent agent = agentRepository.findById(id);
-        if (agent == null) {
-            logger.warn("Agent with ID {} not found", id);
-            throw new ResourceNotFoundException("Agent", id);
-        }
-        return agent;
+        return agentRepository.findById(id)
+                .orElseThrow(() -> {
+                    logger.warn("Agent with ID {} not found", id);
+                    return new ResourceNotFoundException("Agent", id);
+                });
     }
 
     @Override

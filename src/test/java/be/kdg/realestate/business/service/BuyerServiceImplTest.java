@@ -31,7 +31,7 @@ class BuyerServiceImplTest {
     @Test
     void getBuyerByIdReturnsBuyerWhenFound() {
         Buyer buyer = buildBuyer(1, "Alice");
-        when(buyerRepository.findById(1)).thenReturn(buyer);
+        when(buyerRepository.findById(1)).thenReturn(Optional.of(buyer));
 
         Buyer result = buyerService.getBuyerById(1);
 
@@ -40,7 +40,7 @@ class BuyerServiceImplTest {
 
     @Test
     void getBuyerByIdReturnsNullWhenNotFound() {
-        when(buyerRepository.findById(99)).thenReturn(null);
+        when(buyerRepository.findById(99)).thenReturn(Optional.empty());
 
         Buyer result = buyerService.getBuyerById(99);
 

@@ -34,7 +34,7 @@ public class BuyerServiceImpl implements BuyerService {
     @Override
     @Transactional(readOnly = true)
     public Buyer getBuyerById(int id) {
-        return buyerRepository.findById(id);
+        return buyerRepository.findById(id).orElse(null);
     }
 
     @Override

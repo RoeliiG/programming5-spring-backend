@@ -1,9 +1,12 @@
 package be.kdg.realestate.repository;
 
 import be.kdg.realestate.business.domain.AppUser;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
 import java.util.Optional;
 
-public interface AppUserRepository {
+@Repository
+public interface AppUserRepository extends JpaRepository<AppUser, Integer> {
     Optional<AppUser> findByUsername(String username);
-    AppUser save(AppUser user);
 }

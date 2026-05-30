@@ -42,7 +42,7 @@ public class PropertyServiceImpl implements PropertyService {
     @Transactional(readOnly = true)
     public List<Property> getPropertiesByType(PropertyType type) {
         logger.debug("Fetching properties by type: {}", type);
-        return propertyRepository.findByType(type);
+        return propertyRepository.findByPropertyType(type);
     }
 
     @Override
