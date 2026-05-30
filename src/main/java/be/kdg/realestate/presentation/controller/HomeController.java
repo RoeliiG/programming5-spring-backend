@@ -33,16 +33,27 @@ public class HomeController {
     public String home(Model model) {
         logger.debug("Loading home page with statistics");
 
-        int propertyCount = propertyService.getAllProperties().size();
-        int agentCount = agentService.getAllAgents().size();
-        int buyerCount = buyerService.getAllBuyers().size();
+        var allProperties = propertyService.getAllProperties();
+        var allAgents     = agentService.getAllAgents();
+        var allBuyers     = buyerService.getAllBuyers();
 
-        logger.debug("Statistics - Properties: {}, Agents: {}, Buyers: {}",
-                propertyCount, agentCount, buyerCount);
+        model.addAttribute("propertyCount", allProperties.size());
+        model.addAttribute("agentCount",    allAgents.size());
+        model.addAttribute("buyerCount",    allBuyers.size());
 
-        model.addAttribute("propertyCount", propertyCount);
-        model.addAttribute("agentCount", agentCount);
-        model.addAttribute("buyerCount", buyerCount);
+        // Top 4 agents by rating for the homepage
+        var topAgents = allAgents.stream()
+                .sorted((a, b) -> Double.compare(b.getRating(), a.getRating()))
+                .limit(4)
+                .toList();
+        model.addAttribute("topAgents", topAgents);
+
+        // First 5 available properties for the carousel
+        var featuredProperties = allProperties.stream()
+                .filter(p -> p.isAvailable())
+                .limit(5)
+                .toList();
+        model.addAttribute("featuredProperties", featuredProperties);
 
         return "home";
     }

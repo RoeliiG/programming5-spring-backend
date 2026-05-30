@@ -197,8 +197,8 @@
                             <span th:text="#{properties.viewDetails}">View Details</span>
                         </a>
 
-                        <!-- Delete shown only to AGENT/ADMIN; ownership enforced server-side -->
-                        <form sec:authorize="hasAnyRole('AGENT','ADMIN')"
+                        <!-- Delete shown only to ADMIN on list page; agents delete from detail page where ownership is checked -->
+                        <form sec:authorize="hasRole('ADMIN')"
                               th:action="@{|/properties/${property.id}/delete|}" method="post"
                               class="mt-2 d-inline">
                             <button type="submit" class="btn btn-sm btn-outline-danger"

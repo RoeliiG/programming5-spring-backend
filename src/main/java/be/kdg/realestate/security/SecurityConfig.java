@@ -26,7 +26,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(final HttpSecurity security) throws Exception {
         return security
-                // CSRF: store token in a cookie that JavaScript can read (not HttpOnly)
+                // store token in a cookie that JavaScript can read
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
@@ -37,7 +37,7 @@ public class SecurityConfig {
                     requests.requestMatchers(HttpMethod.GET,
                             "/webjars/**", "/js/**", "/css/**").permitAll();
 
-                    // Public pages — anyone can browse listings
+                    // Public pages: home, login and browsing listings
                     requests.requestMatchers(HttpMethod.GET,
                             "/", "/login",
                             "/properties", "/properties/{id}",
@@ -46,20 +46,25 @@ public class SecurityConfig {
                     // Public REST reads
                     requests.requestMatchers(HttpMethod.GET, "/api/**").permitAll();
 
-                    // Add property: AGENT or ADMIN only
+                    // AGENT or ADMIN only
                     requests.requestMatchers("/properties/add")
                             .hasAnyRole("AGENT", "ADMIN");
 
-                    // Add agent: ADMIN only
+                    // ADMIN only
                     requests.requestMatchers("/agents/add")
                             .hasRole("ADMIN");
 
-                    // REST mutations require authentication (ownership enforced in controller)
+                    // Deleting agents or buyers is ADMIN only
+                    requests.requestMatchers(HttpMethod.POST,
+                            "/agents/*/delete", "/buyers/*/delete")
+                            .hasRole("ADMIN");
+
+                    // REST
                     requests.requestMatchers(HttpMethod.POST, "/api/**").authenticated();
                     requests.requestMatchers(HttpMethod.PATCH, "/api/**").authenticated();
                     requests.requestMatchers(HttpMethod.DELETE, "/api/**").authenticated();
 
-                    // Everything else (buyers, etc.) requires login
+                    // Everything else buyers etc requires login
                     requests.anyRequest().authenticated();
                 })
 

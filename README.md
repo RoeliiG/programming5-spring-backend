@@ -102,6 +102,32 @@ src/
 
 ---
 
+## Week 5 — Roles, Ownership & CSRF
+
+Three roles — **ADMIN**, **AGENT**, **BUYER** — plus unauthenticated visitors. Users are persisted in `app_users`, and every property has an `owner` (the `AppUser` that created it). A property can be edited or deleted only by its owner or an admin, so two agents cannot modify each other's listings.
+
+### Seed users
+Full list with passwords and roles is in [Seed Users](#seed-users) below: 1 admin, 6 agents, 2 buyers. Each agent/buyer is linked to its domain row, and several properties are already owned when the app starts.
+
+### Who can do what
+
+| Action | Unauthenticated | BUYER | AGENT | ADMIN |
+|---|:---:|:---:|:---:|:---:|
+| Browse properties / agents | ✅ | ✅ | ✅ | ✅ |
+| View interested-buyer data | ❌ | ✅ | ✅ | ✅ |
+| Create a property (becomes owner) | ❌ | ❌ | ✅ | ✅ |
+| Edit / delete **own** property | ❌ | ❌ | ✅ | ✅ |
+| Edit / delete **others'** properties | ❌ | ❌ | ❌ | ✅ |
+| Add / delete agents and buyers | ❌ | ❌ | ❌ | ✅ |
+
+### Hidden from unauthenticated users
+On the [property detail page](http://localhost:8080/properties/1) the *Interested Buyers* table is shown only to logged-in users; anonymous visitors see just a count and a login prompt. Action buttons (Add / Edit / Delete) are hidden when not allowed, and the backend re-checks every mutation — hiding a button is never the only guard.
+
+### Ownership & CSRF
+Relation: `Property.owner → AppUser`. The owner-or-admin rule is enforced in `PropertyServiceImpl.checkOwnerOrAdmin` for both the web pages and the REST API (`PATCH` / `DELETE /api/properties/{id}` return `403` otherwise). State-changing requests require authentication, and CSRF is enabled with a cookie-based token (AJAX sends it back as the `X-XSRF-TOKEN` header).
+
+---
+
 ## Week 4 — Spring Security
 
 ### Pages
