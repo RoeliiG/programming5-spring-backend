@@ -1,111 +1,171 @@
 <!DOCTYPE html>
 <html
-        xmlns:th="http://www.thymeleaf.org"
-        xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:fragment="head">
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>LuxeEstate</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,600;1,800&family=DM+Sans:wght@300;400;500;600&display=swap">
-    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
-    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css}">
-    <link rel="stylesheet" th:href="@{/css/custom.css}">
-</head>
-<body>
-
-<nav th:fragment="navbar" style="
-        position: sticky; top: 0; z-index: 100;
-        background: #0f172a;
-        border-bottom: 1px solid rgba(255,255,255,.07);
-        box-shadow: 0 2px 20px rgba(0,0,0,.35);
-        font-family: 'DM Sans', sans-serif;">
-    <div class="container-fluid d-flex align-items-center justify-content-between px-4" style="height:60px;">
-
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,600;1,800&family=DM+Sans:wght@300;400;500;600&display=swap"
+    >
+    <link rel="stylesheet" th:href="@{/css/bundle-site.css}">
+  </head>
+  <body>
+    <nav
+      th:fragment="navbar"
+      style='position: sticky; top: 0; z-index: 100; background: #0f172a; border-bottom: 1px solid rgba(255, 255, 255, 0.07); box-shadow: 0 2px 20px rgba(0, 0, 0, 0.35); font-family: "DM Sans", sans-serif'
+    >
+      <div
+        class="container-fluid d-flex align-items-center justify-content-between px-4"
+        style="height: 60px"
+      >
         <!-- Logo -->
-        <a th:href="@{/}" style="text-decoration:none; font-family:'Playfair Display',serif; font-style:italic; font-size:1.2rem; color:#fff;">
-            Luxe<strong style="color:#f59e0b; font-style:normal;">Estate</strong>
+        <a
+          th:href="@{/}"
+          style='text-decoration: none; font-family: "Playfair Display", serif; font-style: italic; font-size: 1.2rem; color: #fff'
+        >
+          <i
+            class="bi bi-gem me-1"
+            style="color: #f59e0b; font-style: normal"
+          ></i>Luxe<strong style="color: #f59e0b; font-style: normal"
+          >Estate</strong>
         </a>
 
         <!-- Centre links (authenticated only) -->
-        <div class="d-none d-lg-flex align-items-center gap-4" sec:authorize="isAuthenticated()">
-            <a th:href="@{/properties}" style="color:rgba(255,255,255,.55); font-size:.83rem; text-decoration:none;">
-                <i class="bi bi-building me-1"></i><span th:text="#{nav.properties}">Properties</span>
+        <div
+          class="d-none d-lg-flex align-items-center gap-4"
+          sec:authorize="isAuthenticated()"
+        >
+          <a
+            th:href="@{/properties}"
+            style="color: rgba(255, 255, 255, 0.55); font-size: 0.83rem; text-decoration: none"
+          >
+            <i class="bi bi-building me-1"></i><span th:text="#{nav.properties}"
+            >Properties</span>
+          </a>
+          <a
+            th:href="@{/agents}"
+            style="color: rgba(255, 255, 255, 0.55); font-size: 0.83rem; text-decoration: none"
+          >
+            <i class="bi bi-people me-1"></i><span th:text="#{nav.agents}"
+            >Agents</span>
+          </a>
+          <a
+            th:href="@{/buyers}"
+            style="color: rgba(255, 255, 255, 0.55); font-size: 0.83rem; text-decoration: none"
+          >
+            <i class="bi bi-person-check me-1"></i>Buyers
+          </a>
+          <!-- Add New dropdown -->
+          <div class="dropdown" sec:authorize="hasAnyRole('AGENT','ADMIN')">
+            <a
+              href="#"
+              style="color: rgba(255, 255, 255, 0.55); font-size: 0.83rem; text-decoration: none"
+              class="dropdown-toggle"
+              data-bs-toggle="dropdown"
+            >
+              <i class="bi bi-plus-circle me-1"></i>Add New
             </a>
-            <a th:href="@{/agents}" style="color:rgba(255,255,255,.55); font-size:.83rem; text-decoration:none;">
-                <i class="bi bi-people me-1"></i><span th:text="#{nav.agents}">Agents</span>
-            </a>
-            <a th:href="@{/buyers}" style="color:rgba(255,255,255,.55); font-size:.83rem; text-decoration:none;">
-                <i class="bi bi-person-check me-1"></i>Buyers
-            </a>
-            <!-- Add New dropdown -->
-            <div class="dropdown" sec:authorize="hasAnyRole('AGENT','ADMIN')">
-                <a href="#" style="color:rgba(255,255,255,.55); font-size:.83rem; text-decoration:none;"
-                   class="dropdown-toggle" data-bs-toggle="dropdown">
-                    <i class="bi bi-plus-circle me-1"></i>Add New
-                </a>
-                <ul class="dropdown-menu dropdown-menu-dark">
-                    <li><a class="dropdown-item" th:href="@{/properties/add}"><i class="bi bi-building-add me-2"></i>Add Property</a></li>
-                    <li><a class="dropdown-item" th:href="@{/agents/add}"><i class="bi bi-person-plus me-2"></i>Add Agent</a></li>
-                </ul>
-            </div>
+            <ul class="dropdown-menu dropdown-menu-dark">
+              <li>
+                <a class="dropdown-item" th:href="@{/properties/add}"><i
+                    class="bi bi-building-add me-2"
+                  ></i>Add Property</a>
+              </li>
+              <li>
+                <a class="dropdown-item" th:href="@{/agents/add}"><i
+                    class="bi bi-person-plus me-2"
+                  ></i>Add Agent</a>
+              </li>
+            </ul>
+          </div>
         </div>
 
         <!-- Right side -->
         <div class="d-flex align-items-center gap-2">
-            <!-- Language -->
-            <a th:href="@{/(lang='en')}" style="color:rgba(255,255,255,.4); font-size:.75rem; text-decoration:none;">EN</a>
-            <span style="color:rgba(255,255,255,.2); font-size:.75rem;">|</span>
-            <a th:href="@{/(lang='nl')}" style="color:rgba(255,255,255,.4); font-size:.75rem; text-decoration:none;">NL</a>
+          <!-- Language -->
+          <a
+            th:href="@{/(lang='en')}"
+            style="color: rgba(255, 255, 255, 0.4); font-size: 0.75rem; text-decoration: none"
+          >EN</a>
+          <span style="color: rgba(255, 255, 255, 0.2); font-size: 0.75rem"
+          >|</span>
+          <a
+            th:href="@{/(lang='nl')}"
+            style="color: rgba(255, 255, 255, 0.4); font-size: 0.75rem; text-decoration: none"
+          >NL</a>
 
-            <!-- Authenticated -->
-            <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2 ms-2">
-                <span style="color:rgba(255,255,255,.45); font-size:.78rem;">
-                    <i class="bi bi-person-circle me-1"></i>
-                    <span sec:authentication="name"></span>
-                    <span class="badge ms-1" style="background:#f59e0b; color:#000; font-size:.65rem;"
-                          sec:authentication="principal.role"></span>
-                </span>
-                <form th:action="@{/logout}" method="post" class="m-0">
-                    <button type="submit" style="background:transparent; border:1.5px solid rgba(255,255,255,.2); color:rgba(255,255,255,.6); font-size:.75rem; padding:.3rem .85rem; border-radius:6px; cursor:pointer;">
-                        <i class="bi bi-box-arrow-right me-1"></i>Logout
-                    </button>
-                </form>
-            </div>
-
-            <!-- Not authenticated -->
-            <a sec:authorize="!isAuthenticated()" th:href="@{/login}"
-               style="background:#3b82f6; color:#fff; font-weight:600; font-size:.78rem; padding:.4rem 1.1rem; border-radius:7px; text-decoration:none; box-shadow:0 3px 10px rgba(59,130,246,.35);">
-                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
-            </a>
-        </div>
-    </div>
-</nav>
-
-<footer th:fragment="footer" class="footer mt-auto py-3 bg-dark text-white">
-    <div class="container">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
-            <span class="text-white-50 small">
-                &copy; 2025 RealEstate Pro &mdash; Programming 5, KdG
+          <!-- Authenticated -->
+          <div
+            sec:authorize="isAuthenticated()"
+            class="d-flex align-items-center gap-2 ms-2"
+          >
+            <span style="color: rgba(255, 255, 255, 0.45); font-size: 0.78rem">
+              <i class="bi bi-person-circle me-1"></i>
+              <span sec:authentication="name"></span>
+              <span
+                class="badge ms-1"
+                style="background: #f59e0b; color: #000; font-size: 0.65rem"
+                sec:authentication="principal.role"
+              ></span>
             </span>
-            <div class="d-flex gap-3 mt-2 mt-md-0">
-                <a th:href="@{/properties}" class="text-white-50 text-decoration-none small"
-                   th:text="#{nav.properties}">Properties</a>
-                <a th:href="@{/agents}" class="text-white-50 text-decoration-none small"
-                   th:text="#{nav.agents}">Agents</a>
-                <a th:href="@{/buyers}" class="text-white-50 text-decoration-none small"
-                   th:text="#{nav.buyers}">Buyers</a>
-            </div>
+            <form th:action="@{/logout}" method="post" class="m-0">
+              <button
+                type="submit"
+                style="background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.6); font-size: 0.75rem; padding: 0.3rem 0.85rem; border-radius: 6px; cursor: pointer"
+              >
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+              </button>
+            </form>
+          </div>
+
+          <!-- Not authenticated -->
+          <a
+            sec:authorize="!isAuthenticated()"
+            th:href="@{/login}"
+            style="background: #3b82f6; color: #fff; font-weight: 600; font-size: 0.78rem; padding: 0.4rem 1.1rem; border-radius: 7px; text-decoration: none; box-shadow: 0 3px 10px rgba(59, 130, 246, 0.35)"
+          >
+            <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+          </a>
         </div>
-    </div>
-</footer>
+      </div>
+    </nav>
 
-<th:block th:fragment="scripts">
-    <script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
-</th:block>
+    <footer th:fragment="footer" class="footer mt-auto py-3 bg-dark text-white">
+      <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+          <span class="text-white-50 small">
+            &copy; 2025 RealEstate Pro &mdash; Programming 5, KdG
+          </span>
+          <div class="d-flex gap-3 mt-2 mt-md-0">
+            <a
+              th:href="@{/properties}"
+              class="text-white-50 text-decoration-none small"
+              th:text="#{nav.properties}"
+            >Properties</a>
+            <a
+              th:href="@{/agents}"
+              class="text-white-50 text-decoration-none small"
+              th:text="#{nav.agents}"
+            >Agents</a>
+            <a
+              th:href="@{/buyers}"
+              class="text-white-50 text-decoration-none small"
+              th:text="#{nav.buyers}"
+            >Buyers</a>
+          </div>
+        </div>
+      </div>
+    </footer>
 
-
-</body>
+    <th:block th:fragment="scripts">
+      <script th:src="@{/js/bundle-site.js}"></script>
+    </th:block>
+  </body>
 </html>

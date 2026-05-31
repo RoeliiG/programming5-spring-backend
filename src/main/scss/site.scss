@@ -1,0 +1,140 @@
+// --- Customize Bootstrap via Sass (override before importing) ---
+$font-family-base: "DM Sans", system-ui, sans-serif;
+$headings-font-family: "Playfair Display", serif;
+$border-radius: 0.6rem;
+
+@import "bootstrap/scss/bootstrap";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+// --- Migrated from custom.css, rewritten as idiomatic SCSS ---
+$transition-base: all 0.3s ease;
+$overlay-blue: rgba(13, 110, 253, 0.85);
+
+// Mixin: a two-colour border pulse animation, generated from arguments.
+@mixin border-pulse($name, $from, $to) {
+  @keyframes #{$name} {
+    0%, 100% {
+      border-color: $from;
+    }
+    50% {
+      border-color: $to;
+    }
+  }
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.footer {
+  margin-top: auto;
+}
+
+// Hero with image + translucent overlay
+.bg-primary.py-5 {
+  position: relative;
+  background-image: url("https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: $overlay-blue;
+    z-index: 1;
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+.navbar {
+  .dropdown-item {
+    padding: 0.6rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, padding-left 0.2s ease;
+
+    &:hover {
+      background: rgba(176, 206, 252, 0.85);
+      padding-left: 1.5rem;
+    }
+  }
+
+  &-brand:hover {
+    transform: scale(1.05);
+  }
+}
+
+.card,
+.btn {
+  transition: $transition-base;
+}
+
+.card {
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+  }
+
+  &.border-danger {
+    animation: borderPulse 2s infinite;
+  }
+
+  &.border-success {
+    animation: borderGlow 2s infinite;
+  }
+}
+
+@include border-pulse(borderPulse, #dc3545, #ffc107);
+
+@keyframes borderGlow {
+  0%, 100% {
+    border-color: #198754;
+    box-shadow: 0 0 5px rgba(25, 135, 84, 0.5);
+  }
+  50% {
+    border-color: #20c997;
+    box-shadow: 0 0 15px rgba(32, 201, 151, 0.8);
+  }
+}
+
+@media (max-width: 576px) {
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  .display-4 {
+    font-size: 2.5rem;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+
+  &-track {
+    background: #f1f1f1;
+  }
+
+  &-thumb {
+    background: #888;
+    border-radius: 5px;
+
+    &:hover {
+      background: #555;
+    }
+  }
+}

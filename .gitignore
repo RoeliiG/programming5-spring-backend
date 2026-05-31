@@ -40,3 +40,5 @@ out/
 CLAUDE.md
 .superpowers/
 /docs
+
+node_modules/

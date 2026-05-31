@@ -1,250 +1,336 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" class="h-100">
-<head th:replace="~{fragments :: head}"></head>
+  <head th:replace="~{fragments :: head}"></head>
 
-<body class="d-flex flex-column h-100">
+  <body class="d-flex flex-column h-100">
+    <!-- Navbar -->
+    <nav th:replace="~{fragments :: navbar}"></nav>
 
-<!-- Navbar -->
-<nav th:replace="~{fragments :: navbar}"></nav>
-
-<div class="container my-4">
-    <h1 class="mb-4">
+    <div class="container my-4">
+      <h1 class="mb-4">
         <i class="bi bi-building-add text-primary me-2"></i>
         <span th:text="#{addProperty.title}">Add New Property</span>
-    </h1>
+      </h1>
 
-    <div class="row justify-content-center">
+      <div class="row justify-content-center">
         <div class="col-lg-8">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <!-- ViewModel: PropertyViewModel -->
-                    <form th:action="@{/properties/add}"
-                          method="post"
-                          th:object="${property}"
-                          class="needs-validation"
-                          novalidate>
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <!-- ViewModel: PropertyViewModel -->
+              <form
+                th:action="@{/properties/add}"
+                method="post"
+                th:object="${property}"
+                class="needs-validation"
+                novalidate
+              >
+                <div class="row g-3">
+                  <!-- Type -->
+                  <div class="col-md-6">
+                    <label
+                      for="propertyType"
+                      class="form-label"
+                      th:text="#{addProperty.form.type}"
+                    >Type</label>
+                    <select
+                      class="form-select"
+                      id="propertyType"
+                      th:field="*{propertyType}"
+                      required
+                    >
+                      <option value="" th:text="#{common.select}">
+                        -- Select --
+                      </option>
+                      <option
+                        th:each="type : ${propertyTypes}"
+                        th:value="${type}"
+                        th:text="#{|property.type.${type}|}"
+                      >
+                      </option>
+                    </select>
+                    <!-- Bean Validation error -->
+                    <div
+                      class="text-danger mt-1"
+                      th:if="${#fields.hasErrors('propertyType')}"
+                      th:errors="*{propertyType}"
+                    >
+                      Type error
+                    </div>
+                    <!-- HTML5/Bootstrap error -->
+                    <div
+                      class="invalid-feedback"
+                      th:text="#{validation.select}"
+                    >
+                      Please select a type.
+                    </div>
+                  </div>
 
-                        <div class="row g-3">
-                            <!-- Type -->
-                            <div class="col-md-6">
-                                <label for="propertyType" class="form-label" th:text="#{addProperty.form.type}">Type</label>
-                                <select class="form-select"
-                                        id="propertyType"
-                                        th:field="*{propertyType}"
-                                        required>
-                                    <option value="" th:text="#{common.select}">-- Select --</option>
-                                    <option th:each="type : ${propertyTypes}"
-                                            th:value="${type}"
-                                            th:text="#{|property.type.${type}|}">
-                                    </option>
-                                </select>
-                                <!-- Bean Validation error -->
-                                <div class="text-danger mt-1"
-                                     th:if="${#fields.hasErrors('propertyType')}"
-                                     th:errors="*{propertyType}">
-                                    Type error
-                                </div>
-                                <!-- HTML5/Bootstrap error -->
-                                <div class="invalid-feedback" th:text="#{validation.select}">
-                                    Please select a type.
-                                </div>
-                            </div>
+                  <!-- Title -->
+                  <div class="col-12">
+                    <label
+                      for="title"
+                      class="form-label"
+                      th:text="#{addProperty.form.propertyTitle}"
+                    >Title</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="title"
+                      th:field="*{title}"
+                      required
+                      minlength="3"
+                    >
+                    <!-- Bean Validation error -->
+                    <div
+                      class="text-danger mt-1"
+                      th:if="${#fields.hasErrors('title')}"
+                      th:errors="*{title}"
+                    >
+                      Title error
+                    </div>
+                    <!-- HTML5/Bootstrap error -->
+                    <div
+                      class="invalid-feedback"
+                      th:text="#{validation.titleMin}"
+                    >
+                      Title must be at least 3 characters.
+                    </div>
+                  </div>
 
-                            <!-- Title -->
-                            <div class="col-12">
-                                <label for="title" class="form-label" th:text="#{addProperty.form.propertyTitle}">Title</label>
-                                <input type="text"
-                                       class="form-control"
-                                       id="title"
-                                       th:field="*{title}"
-                                       required
-                                       minlength="3">
-                                <!-- Bean Validation error -->
-                                <div class="text-danger mt-1"
-                                     th:if="${#fields.hasErrors('title')}"
-                                     th:errors="*{title}">
-                                    Title error
-                                </div>
-                                <!-- HTML5/Bootstrap error -->
-                                <div class="invalid-feedback" th:text="#{validation.titleMin}">
-                                    Title must be at least 3 characters.
-                                </div>
-                            </div>
+                  <!-- Listing Date -->
+                  <div class="col-md-6">
+                    <label
+                      for="listingDate"
+                      class="form-label"
+                      th:text="#{addProperty.form.listingDate}"
+                    >Listing Date</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      id="listingDate"
+                      th:field="*{listingDate}"
+                      required
+                    >
+                    <!-- Bean Validation error -->
+                    <div
+                      class="text-danger mt-1"
+                      th:if="${#fields.hasErrors('listingDate')}"
+                      th:errors="*{listingDate}"
+                    >
+                      Listing date error
+                    </div>
+                    <!-- HTML5/Bootstrap error -->
+                    <div
+                      class="invalid-feedback"
+                      th:text="#{validation.required}"
+                    >
+                      This field is required.
+                    </div>
+                  </div>
 
-                            <!-- Listing Date -->
-                            <div class="col-md-6">
-                                <label for="listingDate" class="form-label" th:text="#{addProperty.form.listingDate}">Listing Date</label>
-                                <input type="date"
-                                       class="form-control"
-                                       id="listingDate"
-                                       th:field="*{listingDate}"
-                                       required>
-                                <!-- Bean Validation error -->
-                                <div class="text-danger mt-1"
-                                     th:if="${#fields.hasErrors('listingDate')}"
-                                     th:errors="*{listingDate}">
-                                    Listing date error
-                                </div>
-                                <!-- HTML5/Bootstrap error -->
-                                <div class="invalid-feedback" th:text="#{validation.required}">
-                                    This field is required.
-                                </div>
-                            </div>
+                  <!-- Price -->
+                  <div class="col-md-6">
+                    <label
+                      for="price"
+                      class="form-label"
+                      th:text="#{addProperty.form.price} + ' (€)'"
+                    >Price (€)</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="price"
+                      th:field="*{price}"
+                      required
+                      min="1"
+                    >
+                    <!-- Bean Validation error -->
+                    <div
+                      class="text-danger mt-1"
+                      th:if="${#fields.hasErrors('price')}"
+                      th:errors="*{price}"
+                    >
+                      Price error
+                    </div>
+                    <!-- HTML5/Bootstrap error -->
+                    <div
+                      class="invalid-feedback"
+                      th:text="#{validation.priceMin}"
+                    >
+                      Price must be greater than 0.
+                    </div>
+                  </div>
 
-                            <!-- Price -->
-                            <div class="col-md-6">
-                                <label for="price" class="form-label" th:text="#{addProperty.form.price} + ' (€)'">Price (€)</label>
-                                <input type="number"
-                                       class="form-control"
-                                       id="price"
-                                       th:field="*{price}"
-                                       required
-                                       min="1">
-                                <!-- Bean Validation error -->
-                                <div class="text-danger mt-1"
-                                     th:if="${#fields.hasErrors('price')}"
-                                     th:errors="*{price}">
-                                    Price error
-                                </div>
-                                <!-- HTML5/Bootstrap error -->
-                                <div class="invalid-feedback" th:text="#{validation.priceMin}">
-                                    Price must be greater than 0.
-                                </div>
-                            </div>
+                  <!-- Size -->
+                  <div class="col-md-6">
+                    <label
+                      for="sizeSqM"
+                      class="form-label"
+                      th:text="#{addProperty.form.size} + ' (m²)'"
+                    >Size (m²)</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="sizeSqM"
+                      th:field="*{sizeSqM}"
+                      required
+                      min="1"
+                    >
+                    <!-- Bean Validation error -->
+                    <div
+                      class="text-danger mt-1"
+                      th:if="${#fields.hasErrors('sizeSqM')}"
+                      th:errors="*{sizeSqM}"
+                    >
+                      Size error
+                    </div>
+                    <!-- HTML5/Bootstrap error -->
+                    <div
+                      class="invalid-feedback"
+                      th:text="#{validation.sizeMin}"
+                    >
+                      Size must be greater than 0.
+                    </div>
+                  </div>
 
-                            <!-- Size -->
-                            <div class="col-md-6">
-                                <label for="sizeSqM" class="form-label" th:text="#{addProperty.form.size} + ' (m²)'">Size (m²)</label>
-                                <input type="number"
-                                       class="form-control"
-                                       id="sizeSqM"
-                                       th:field="*{sizeSqM}"
-                                       required
-                                       min="1">
-                                <!-- Bean Validation error -->
-                                <div class="text-danger mt-1"
-                                     th:if="${#fields.hasErrors('sizeSqM')}"
-                                     th:errors="*{sizeSqM}">
-                                    Size error
-                                </div>
-                                <!-- HTML5/Bootstrap error -->
-                                <div class="invalid-feedback" th:text="#{validation.sizeMin}">
-                                    Size must be greater than 0.
-                                </div>
-                            </div>
+                  <!-- Image URL -->
+                  <div class="col-md-6">
+                    <label
+                      for="imageUrl"
+                      class="form-label"
+                      th:text="#{addProperty.form.imageUrl}"
+                    >Image URL</label>
+                    <input
+                      type="url"
+                      class="form-control"
+                      id="imageUrl"
+                      th:field="*{imageUrl}"
+                      placeholder="https://example.com/image.jpg"
+                    >
+                    <!-- Bean Validation error -->
+                    <div
+                      class="text-danger mt-1"
+                      th:if="${#fields.hasErrors('imageUrl')}"
+                      th:errors="*{imageUrl}"
+                    >
+                      Image URL error
+                    </div>
+                    <!-- HTML5/Bootstrap error -->
+                    <div
+                      class="invalid-feedback"
+                      th:text="#{validation.urlFormat}"
+                    >
+                      Please enter a valid URL.
+                    </div>
+                  </div>
 
-                            <!-- Image URL -->
-                            <div class="col-md-6">
-                                <label for="imageUrl" class="form-label" th:text="#{addProperty.form.imageUrl}">Image URL</label>
-                                <input type="url"
-                                       class="form-control"
-                                       id="imageUrl"
-                                       th:field="*{imageUrl}"
-                                       placeholder="https://example.com/image.jpg">
-                                <!-- Bean Validation error -->
-                                <div class="text-danger mt-1"
-                                     th:if="${#fields.hasErrors('imageUrl')}"
-                                     th:errors="*{imageUrl}">
-                                    Image URL error
-                                </div>
-                                <!-- HTML5/Bootstrap error -->
-                                <div class="invalid-feedback" th:text="#{validation.urlFormat}">
-                                    Please enter a valid URL.
-                                </div>
-                            </div>
-
-
-                            <!--Interested Agents -->
-                            <div class="col-12 mt-3">
-                                <label class="form-label fw-bold">
-                                    <i class="bi bi-people me-2"></i>
-                                    Assign Agents (Optional)
-                                </label>
-                                <div class="border rounded p-3 bg-light">
-                                    <div class="row">
-                                        <div class="col-md-6" th:each="agent : ${allAgents}">
-                                            <div class="form-check mb-2">
-                                                <input class="form-check-input"
-                                                       type="checkbox"
-                                                       th:value="${agent.id}"
-                                                       name="agentIds"
-                                                       th:id="'agent-' + ${agent.id}">
-                                                <label class="form-check-label"
-                                                       th:for="'agent-' + ${agent.id}"
-                                                       th:text="${agent.name} + ' (' + ${agent.agentType} + ')'">
-                                                    Agent Name (SALES)
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!--Interested Buyers -->
-                            <div class="col-12 mt-3">
-                                <label class="form-label fw-bold">
-                                    <i class="bi bi-person-check me-2"></i>
-                                    Interested Buyers (Optional)
-                                </label>
-                                <div class="border rounded p-3 bg-light">
-                                    <div class="row">
-                                        <div class="col-md-6" th:each="buyer : ${allBuyers}">
-                                            <div class="form-check mb-2">
-                                                <input class="form-check-input"
-                                                       type="checkbox"
-                                                       th:value="${buyer.id}"
-                                                       name="buyerIds"
-                                                       th:id="'buyer-' + ${buyer.id}">
-                                                <label class="form-check-label"
-                                                       th:for="'buyer-' + ${buyer.id}"
-                                                       th:text="${buyer.name} + ' (' + ${buyer.buyerType} + ')'">
-                                                    Buyer Name (INDIVIDUAL)
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Available Checkbox -->
-                            <div class="col-12">
-                                <div class="form-check">
-                                    <input class="form-check-input"
-                                           type="checkbox"
-                                           id="available"
-                                           th:field="*{available}">
-                                    <label class="form-check-label" for="available" th:text="#{addProperty.form.available}">
-                                        Available for sale
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- Buttons -->
-                            <div class="col-12 mt-4">
-                                <button type="submit" class="btn btn-primary btn-lg">
-                                    <i class="bi bi-save me-2"></i>
-                                    <span th:text="#{addProperty.form.submit}">Save Property</span>
-                                </button>
-                                <a th:href="@{/properties}" class="btn btn-outline-secondary btn-lg ms-2">
-                                    <i class="bi bi-x-circle me-2"></i>
-                                    <span th:text="#{common.cancel}">Cancel</span>
-                                </a>
-                            </div>
+                  <!--Interested Agents -->
+                  <div class="col-12 mt-3">
+                    <label class="form-label fw-bold">
+                      <i class="bi bi-people me-2"></i>
+                      Assign Agents (Optional)
+                    </label>
+                    <div class="border rounded p-3 bg-light">
+                      <div class="row">
+                        <div class="col-md-6" th:each="agent : ${allAgents}">
+                          <div class="form-check mb-2">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              th:value="${agent.id}"
+                              name="agentIds"
+                              th:id="'agent-' + ${agent.id}"
+                            >
+                            <label
+                              class="form-check-label"
+                              th:for="'agent-' + ${agent.id}"
+                              th:text="${agent.name} + ' (' + ${agent.agentType} + ')'"
+                            >
+                              Agent Name (SALES)
+                            </label>
+                          </div>
                         </div>
-                    </form>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!--Interested Buyers -->
+                  <div class="col-12 mt-3">
+                    <label class="form-label fw-bold">
+                      <i class="bi bi-person-check me-2"></i>
+                      Interested Buyers (Optional)
+                    </label>
+                    <div class="border rounded p-3 bg-light">
+                      <div class="row">
+                        <div class="col-md-6" th:each="buyer : ${allBuyers}">
+                          <div class="form-check mb-2">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              th:value="${buyer.id}"
+                              name="buyerIds"
+                              th:id="'buyer-' + ${buyer.id}"
+                            >
+                            <label
+                              class="form-check-label"
+                              th:for="'buyer-' + ${buyer.id}"
+                              th:text="${buyer.name} + ' (' + ${buyer.buyerType} + ')'"
+                            >
+                              Buyer Name (INDIVIDUAL)
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Available Checkbox -->
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="available"
+                        th:field="*{available}"
+                      >
+                      <label
+                        class="form-check-label"
+                        for="available"
+                        th:text="#{addProperty.form.available}"
+                      >
+                        Available for sale
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Buttons -->
+                  <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                      <i class="bi bi-save me-2"></i>
+                      <span th:text="#{addProperty.form.submit}"
+                      >Save Property</span>
+                    </button>
+                    <a
+                      th:href="@{/properties}"
+                      class="btn btn-outline-secondary btn-lg ms-2"
+                    >
+                      <i class="bi bi-x-circle me-2"></i>
+                      <span th:text="#{common.cancel}">Cancel</span>
+                    </a>
+                  </div>
                 </div>
+              </form>
             </div>
+          </div>
         </div>
+      </div>
     </div>
-</div>
 
-<!-- Footer -->
-<footer th:replace="~{fragments :: footer}"></footer>
+    <!-- Footer -->
+    <footer th:replace="~{fragments :: footer}"></footer>
 
-<!-- Scripts -->
-<th:block th:replace="~{fragments :: scripts}"></th:block>
+    <!-- Scripts -->
+    <th:block th:replace="~{fragments :: scripts}"></th:block>
 
-<script src="/js/form-validation.js" defer></script>
-
-</body>
+    <script src="/js/form-validation.js" defer></script>
+  </body>
 </html>

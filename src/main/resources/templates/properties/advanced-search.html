@@ -1,138 +1,159 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" class="h-100">
-<head th:replace="~{fragments :: head}"></head>
+  <head th:replace="~{fragments :: head}"></head>
 
-<body class="d-flex flex-column h-100">
+  <body class="d-flex flex-column h-100">
+    <nav th:replace="~{fragments :: navbar}"></nav>
 
-<nav th:replace="~{fragments :: navbar}"></nav>
-
-<div class="container my-4">
-    <h1 class="mb-4">
+    <div class="container my-4">
+      <h1 class="mb-4">
         <i class="bi bi-search text-primary me-2"></i>
         Advanced Property Search
-    </h1>
+      </h1>
 
-    <div class="row g-4">
+      <div class="row g-4">
         <!-- Luxury Properties -->
         <div class="col-md-6">
-            <div class="card h-100 shadow-sm border-warning">
-                <div class="card-body">
-                    <h5 class="card-title">
-                        <i class="bi bi-gem text-warning me-2"></i>
-                        Luxury Properties
-                    </h5>
-                    <p class="card-text">
-                        Browse our exclusive collection of luxury properties with premium amenities including pools, spas, gyms, and concierge services.
-                    </p>
-                    <a th:href="@{/properties/advanced/luxury}" class="btn btn-warning">
-                        <i class="bi bi-star-fill me-2"></i>
-                        View Luxury Properties
-                    </a>
-                </div>
+          <div class="card h-100 shadow-sm border-warning">
+            <div class="card-body">
+              <h5 class="card-title">
+                <i class="bi bi-gem text-warning me-2"></i>
+                Luxury Properties
+              </h5>
+              <p class="card-text">
+                Browse our exclusive collection of luxury properties with
+                premium amenities including pools, spas, gyms, and concierge
+                services.
+              </p>
+              <a
+                th:href="@{/properties/advanced/luxury}"
+                class="btn btn-warning"
+              >
+                <i class="bi bi-star-fill me-2"></i>
+                View Luxury Properties
+              </a>
             </div>
+          </div>
         </div>
 
         <!-- Premium Properties (High Price) -->
         <div class="col-md-6">
-            <div class="card h-100 shadow-sm border-danger">
-                <div class="card-body">
-                    <h5 class="card-title">
-                        <i class="bi bi-cash-stack text-danger me-2"></i>
-                        Premium Properties
-                    </h5>
-                    <p class="card-text">
-                        Discover high-value properties priced above €800,000. Perfect for investors seeking premium real estate opportunities.
-                    </p>
-                    <a th:href="@{/properties/advanced/premium}" class="btn btn-danger">
-                        <i class="bi bi-graph-up-arrow me-2"></i>
-                        View Premium Properties
-                    </a>
-                </div>
+          <div class="card h-100 shadow-sm border-danger">
+            <div class="card-body">
+              <h5 class="card-title">
+                <i class="bi bi-cash-stack text-danger me-2"></i>
+                Premium Properties
+              </h5>
+              <p class="card-text">
+                Discover high-value properties priced above €800,000. Perfect
+                for investors seeking premium real estate opportunities.
+              </p>
+              <a
+                th:href="@{/properties/advanced/premium}"
+                class="btn btn-danger"
+              >
+                <i class="bi bi-graph-up-arrow me-2"></i>
+                View Premium Properties
+              </a>
             </div>
+          </div>
         </div>
 
         <!-- Price Range Search -->
         <div class="col-md-6">
-            <div class="card h-100 shadow-sm border-primary">
-                <div class="card-body">
-                    <h5 class="card-title">
-                        <i class="bi bi-sliders text-primary me-2"></i>
-                        Search by Price Range
-                    </h5>
-                    <p class="card-text mb-3">
-                        Find properties within your budget by specifying minimum and maximum price ranges.
-                    </p>
-                    <form th:action="@{/properties/advanced/price-range}" method="get">
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <input type="number"
-                                       name="minPrice"
-                                       class="form-control"
-                                       placeholder="Min Price"
-                                       value="300000">
-                            </div>
-                            <div class="col-6">
-                                <input type="number"
-                                       name="maxPrice"
-                                       class="form-control"
-                                       placeholder="Max Price"
-                                       value="1000000">
-                            </div>
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-primary w-100">
-                                    <i class="bi bi-search me-2"></i>
-                                    Search Range
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+          <div class="card h-100 shadow-sm border-primary">
+            <div class="card-body">
+              <h5 class="card-title">
+                <i class="bi bi-sliders text-primary me-2"></i>
+                Search by Price Range
+              </h5>
+              <p class="card-text mb-3">
+                Find properties within your budget by specifying minimum and
+                maximum price ranges.
+              </p>
+              <form
+                th:action="@{/properties/advanced/price-range}"
+                method="get"
+              >
+                <div class="row g-2">
+                  <div class="col-6">
+                    <input
+                      type="number"
+                      name="minPrice"
+                      class="form-control"
+                      placeholder="Min Price"
+                      value="300000"
+                    >
+                  </div>
+                  <div class="col-6">
+                    <input
+                      type="number"
+                      name="maxPrice"
+                      class="form-control"
+                      placeholder="Max Price"
+                      value="1000000"
+                    >
+                  </div>
+                  <div class="col-12">
+                    <button type="submit" class="btn btn-primary w-100">
+                      <i class="bi bi-search me-2"></i>
+                      Search Range
+                    </button>
+                  </div>
                 </div>
+              </form>
             </div>
+          </div>
         </div>
 
         <!-- Available by Type -->
         <div class="col-md-6">
-            <div class="card h-100 shadow-sm border-info">
-                <div class="card-body">
-                    <h5 class="card-title">
-                        <i class="bi bi-buildings text-info me-2"></i>
-                        Available by Type
-                    </h5>
-                    <p class="card-text mb-3">
-                        Filter available properties by their type: apartments, houses, villas, or commercial spaces.
-                    </p>
-                    <form th:action="@{/properties/advanced/available-by-type}" method="get">
-                        <div class="mb-2">
-                            <select name="type" class="form-select" required>
-                                <option value="">-- Select Type --</option>
-                                <option th:each="type : ${propertyTypes}"
-                                        th:value="${type}"
-                                        th:text="#{|property.type.${type}|}">
-                                </option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-info w-100">
-                            <i class="bi bi-filter me-2"></i>
-                            Filter by Type
-                        </button>
-                    </form>
+          <div class="card h-100 shadow-sm border-info">
+            <div class="card-body">
+              <h5 class="card-title">
+                <i class="bi bi-buildings text-info me-2"></i>
+                Available by Type
+              </h5>
+              <p class="card-text mb-3">
+                Filter available properties by their type: apartments, houses,
+                villas, or commercial spaces.
+              </p>
+              <form
+                th:action="@{/properties/advanced/available-by-type}"
+                method="get"
+              >
+                <div class="mb-2">
+                  <select name="type" class="form-select" required>
+                    <option value="">-- Select Type --</option>
+                    <option
+                      th:each="type : ${propertyTypes}"
+                      th:value="${type}"
+                      th:text="#{|property.type.${type}|}"
+                    >
+                    </option>
+                  </select>
                 </div>
+                <button type="submit" class="btn btn-info w-100">
+                  <i class="bi bi-filter me-2"></i>
+                  Filter by Type
+                </button>
+              </form>
             </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- Back Link -->
-    <div class="mt-4">
+      <!-- Back Link -->
+      <div class="mt-4">
         <a th:href="@{/properties}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>
-            Back to All Properties
+          <i class="bi bi-arrow-left me-2"></i>
+          Back to All Properties
         </a>
+      </div>
     </div>
-</div>
 
-<footer th:replace="~{fragments :: footer}"></footer>
+    <footer th:replace="~{fragments :: footer}"></footer>
 
-<th:block th:replace="~{fragments :: scripts}"></th:block>
-
-</body>
+    <th:block th:replace="~{fragments :: scripts}"></th:block>
+  </body>
 </html>

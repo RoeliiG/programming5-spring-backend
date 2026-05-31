@@ -1,0 +1,32 @@
+{
+  "name": "realestate-frontend",
+  "version": "1.0.0",
+  "description": "Embedded webpack frontend for the RealEstate Spring Boot application.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "webpack",
+    "lint": "eslint",
+    "check": "dprint check",
+    "fmt": "dprint fmt"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "css-loader": "^7.1.4",
+    "dprint": "^0.54.0",
+    "eslint": "^10.0.0",
+    "globals": "^17.6.0",
+    "mini-css-extract-plugin": "^2.10.2",
+    "sass": "^1.100.0",
+    "sass-loader": "^17.0.0",
+    "webpack": "^5.107.0",
+    "webpack-cli": "^7.0.0"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
+    "dayjs": "^1.11.13",
+    "dompurify": "^3.2.4",
+    "joi": "^17.13.3"
+  }
+}

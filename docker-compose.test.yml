@@ -1,10 +1,10 @@
 services:
-    postgres_realestate_test_db:
-        image: postgres:18.1-alpine
-        restart: always
-        environment:
-            POSTGRES_DB: 'realestate-test'
-            POSTGRES_USER: 'springtest'
-            POSTGRES_PASSWORD: 'springtest'
-        ports:
-            - '5051:5432'
+  postgres_realestate_test_db:
+    image: postgres:18.1-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: "realestate-test"
+      POSTGRES_USER: "springtest"
+      POSTGRES_PASSWORD: "springtest"
+    ports:
+      - "5051:5432"

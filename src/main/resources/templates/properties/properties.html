@@ -1,241 +1,350 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      class="h-100">
-<head th:replace="~{fragments :: head}">
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+  class="h-100"
+>
+  <head th:replace="~{fragments :: head}">
     <title>Properties</title>
-</head>
-<body class="d-flex flex-column h-100">
+  </head>
+  <body class="d-flex flex-column h-100">
+    <!-- Navbar Fragment -->
+    <nav th:replace="~{fragments :: navbar}"></nav>
 
-<!-- Navbar Fragment -->
-<nav th:replace="~{fragments :: navbar}"></nav>
-
-<div class="container my-4">
-    <!-- Success/Error Messages -->
-    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <div class="container my-4">
+      <!-- Success/Error Messages -->
+      <div
+        th:if="${successMessage}"
+        class="alert alert-success alert-dismissible fade show"
+        role="alert"
+      >
         <i class="bi bi-check-circle-fill me-2"></i>
         <span th:text="${successMessage}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        >
+        </button>
+      </div>
 
-    <div th:if="${errorMessage}" class="alert alert-warning alert-dismissible fade show" role="alert">
+      <div
+        th:if="${errorMessage}"
+        class="alert alert-warning alert-dismissible fade show"
+        role="alert"
+      >
         <i class="bi bi-exclamation-triangle-fill me-2"></i>
         <span th:text="${errorMessage}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        >
+        </button>
+      </div>
 
-    <div id="ajax-alerts"></div>
+      <div id="ajax-alerts"></div>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>
-            <i class="bi bi-building text-primary me-2"></i>
-            <span th:text="#{properties.title}">All Properties</span>
+          <i class="bi bi-building text-primary me-2"></i>
+          <span th:text="#{properties.title}">All Properties</span>
         </h1>
         <div class="d-flex gap-2">
-            <button sec:authorize="hasAnyRole('AGENT','ADMIN')"
-                    class="btn btn-success" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#add-property-panel">
-                <i class="bi bi-plus-circle me-2"></i>Add Property
-            </button>
-            <a th:href="@{/properties/advanced/search}" class="btn btn-outline-primary">
-                <i class="bi bi-search me-2"></i>
-                Advanced Search
-            </a>
+          <button
+            sec:authorize="hasAnyRole('AGENT','ADMIN')"
+            class="btn btn-success"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#add-property-panel"
+          >
+            <i class="bi bi-plus-circle me-2"></i>Add Property
+          </button>
+          <a
+            th:href="@{/properties/advanced/search}"
+            class="btn btn-outline-primary"
+          >
+            <i class="bi bi-search me-2"></i>
+            Advanced Search
+          </a>
         </div>
-    </div>
+      </div>
 
-    <!-- Add Property Panel (collapsible) — AGENT/ADMIN only -->
-    <div sec:authorize="hasAnyRole('AGENT','ADMIN')" class="collapse mb-4" id="add-property-panel">
+      <!-- Add Property Panel (collapsible) — AGENT/ADMIN only -->
+      <div
+        sec:authorize="hasAnyRole('AGENT','ADMIN')"
+        class="collapse mb-4"
+        id="add-property-panel"
+      >
         <div class="card shadow-sm border-success">
-            <div class="card-body">
-                <h5 class="card-title">
-                    <i class="bi bi-plus-circle text-success me-2"></i>Add New Property
-                </h5>
-                <form id="add-property-form" class="row g-3">
-                    <div class="col-md-6">
-                        <label for="new-title" class="form-label">Title *</label>
-                        <input type="text" class="form-control" id="new-title" required maxlength="100"
-                               placeholder="e.g. Modern Downtown Loft">
-                    </div>
-                    <div class="col-md-3">
-                        <label for="new-price" class="form-label">Price (EUR) *</label>
-                        <input type="number" class="form-control" id="new-price" required min="1" step="0.01"
-                               placeholder="e.g. 350000">
-                    </div>
-                    <div class="col-md-3">
-                        <label for="new-size" class="form-label">Size (m²) *</label>
-                        <input type="number" class="form-control" id="new-size" required min="1"
-                               placeholder="e.g. 85">
-                    </div>
-                    <div class="col-md-4">
-                        <label for="new-type" class="form-label">Property Type *</label>
-                        <select class="form-select" id="new-type" required>
-                            <option value="">-- Select --</option>
-                            <option value="APARTMENT">Apartment</option>
-                            <option value="HOUSE">House</option>
-                            <option value="VILLA">Villa</option>
-                            <option value="COMMERCIAL">Commercial</option>
-                            <option value="PENTHOUSE">Penthouse</option>
-                        </select>
-                    </div>
-                    <div class="col-md-5">
-                        <label for="new-imageUrl" class="form-label">Image URL</label>
-                        <input type="url" class="form-control" id="new-imageUrl"
-                               placeholder="https://...">
-                    </div>
-                    <div class="col-md-3 d-flex align-items-end">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="new-available" checked>
-                            <label class="form-check-label" for="new-available">Available</label>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-success">
-                            <i class="bi bi-plus-circle me-2"></i>Add Property
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Filter Section -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
+          <div class="card-body">
             <h5 class="card-title">
-                <i class="bi bi-funnel me-2"></i>
-                <span th:text="#{properties.filter.title}">Filter Properties</span>
+              <i class="bi bi-plus-circle text-success me-2"></i>Add New
+              Property
             </h5>
-            <form th:action="@{/properties}" method="get" class="row g-3">
-                <div class="col-md-8">
-                    <label for="type" class="form-label" th:text="#{properties.filter.type}">Property Type</label>
-                    <select name="type" id="type" class="form-select" required>
-                        <option value="" th:text="#{common.select}">-- Select --</option>
-                        <option th:each="type : ${propertyTypes}"
-                                th:value="${type}"
-                                th:text="#{|property.type.${type}|}"
-                                th:selected="${selectedType != null && selectedType == type}">
-                        </option>
-                    </select>
+            <form id="add-property-form" class="row g-3">
+              <div class="col-md-6">
+                <label for="new-title" class="form-label">Title *</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="new-title"
+                  required
+                  maxlength="100"
+                  placeholder="e.g. Modern Downtown Loft"
+                >
+              </div>
+              <div class="col-md-3">
+                <label for="new-price" class="form-label">Price (EUR) *</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="new-price"
+                  required
+                  min="1"
+                  step="0.01"
+                  placeholder="e.g. 350000"
+                >
+              </div>
+              <div class="col-md-3">
+                <label for="new-size" class="form-label">Size (m²) *</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="new-size"
+                  required
+                  min="1"
+                  placeholder="e.g. 85"
+                >
+              </div>
+              <div class="col-md-4">
+                <label for="new-type" class="form-label">Property Type *</label>
+                <select class="form-select" id="new-type" required>
+                  <option value="">-- Select --</option>
+                  <option value="APARTMENT">Apartment</option>
+                  <option value="HOUSE">House</option>
+                  <option value="VILLA">Villa</option>
+                  <option value="COMMERCIAL">Commercial</option>
+                  <option value="PENTHOUSE">Penthouse</option>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label for="new-imageUrl" class="form-label">Image URL</label>
+                <input
+                  type="url"
+                  class="form-control"
+                  id="new-imageUrl"
+                  placeholder="https://..."
+                >
+              </div>
+              <div class="col-md-3 d-flex align-items-end">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="new-available"
+                    checked
+                  >
+                  <label class="form-check-label" for="new-available"
+                  >Available</label>
                 </div>
-                <div class="col-md-4 d-flex align-items-end gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1">
-                        <i class="bi bi-search me-2"></i>
-                        <span th:text="#{properties.filter.apply}">Filter</span>
-                    </button>
-                    <a th:href="@{/properties}" class="btn btn-outline-secondary">
-                        <i class="bi bi-x-circle"></i>
-                    </a>
-                </div>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-success">
+                  <i class="bi bi-plus-circle me-2"></i>Add Property
+                </button>
+              </div>
             </form>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- Properties Cards Grid - Responsive: 1 col mobile, 2 cols tablet, 4 cols desktop -->
-    <div id="properties-container" th:if="${properties != null && !properties.isEmpty()}">
-        <div id="properties-grid" class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
-            <div class="col" th:each="property : ${properties}">
-                <div class="card h-100 shadow-sm"
-                     th:classappend="${property.luxury} ? 'border-warning' :
-                                    (${property.price > 800000} ? 'border-danger' : '')">
+      <!-- Filter Section -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="card-title">
+            <i class="bi bi-funnel me-2"></i>
+            <span th:text="#{properties.filter.title}">Filter Properties</span>
+          </h5>
+          <form th:action="@{/properties}" method="get" class="row g-3">
+            <div class="col-md-8">
+              <label
+                for="type"
+                class="form-label"
+                th:text="#{properties.filter.type}"
+              >Property Type</label>
+              <select name="type" id="type" class="form-select" required>
+                <option value="" th:text="#{common.select}">
+                  -- Select --
+                </option>
+                <option
+                  th:each="type : ${propertyTypes}"
+                  th:value="${type}"
+                  th:text="#{|property.type.${type}|}"
+                  th:selected="${selectedType != null && selectedType == type}"
+                >
+                </option>
+              </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end gap-2">
+              <button type="submit" class="btn btn-primary flex-grow-1">
+                <i class="bi bi-search me-2"></i>
+                <span th:text="#{properties.filter.apply}">Filter</span>
+              </button>
+              <a th:href="@{/properties}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle"></i>
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
 
-                    <!-- Luxury Badge -->
-                    <div th:if="${property.luxury}"
-                         class="position-absolute top-0 start-0 m-2">
-                        <span class="badge bg-warning text-dark">
-                            <i class="bi bi-gem"></i> LUXURY
-                        </span>
-                    </div>
+      <!-- Properties Cards Grid - Responsive: 1 col mobile, 2 cols tablet, 4 cols desktop -->
+      <div
+        id="properties-container"
+        th:if="${properties != null && !properties.isEmpty()}"
+      >
+        <div
+          id="properties-grid"
+          class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4"
+        >
+          <div class="col" th:each="property : ${properties}">
+            <div
+              class="card h-100 shadow-sm"
+              th:classappend="${property.luxury} ? 'border-warning' :
+                                    (${property.price > 800000} ? 'border-danger' : '')"
+            >
+              <!-- Luxury Badge -->
+              <div
+                th:if="${property.luxury}"
+                class="position-absolute top-0 start-0 m-2"
+              >
+                <span class="badge bg-warning text-dark">
+                  <i class="bi bi-gem"></i> LUXURY
+                </span>
+              </div>
 
-                    <!-- Image -->
-                    <img th:src="${property.imageUrl != null && !property.imageUrl.isEmpty()}
+              <!-- Image -->
+              <img
+                th:src="${property.imageUrl != null && !property.imageUrl.isEmpty()}
                                      ? ${property.imageUrl}
                                      : 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400'"
-                         class="card-img-top"
-                         style="height: 200px; object-fit: cover;"
-                         th:alt="${property.title}">
+                class="card-img-top"
+                style="height: 200px; object-fit: cover"
+                th:alt="${property.title}"
+              >
 
-                    <!-- Expensive Property Badge -->
-                    <div th:if="${property.price > 800000 && !property.luxury}"
-                         class="position-absolute top-0 end-0 m-2">
-                            <span class="badge bg-danger">
-                                <i class="bi bi-star-fill"></i> Premium
-                            </span>
-                    </div>
+              <!-- Expensive Property Badge -->
+              <div
+                th:if="${property.price > 800000 && !property.luxury}"
+                class="position-absolute top-0 end-0 m-2"
+              >
+                <span class="badge bg-danger">
+                  <i class="bi bi-star-fill"></i> Premium
+                </span>
+              </div>
 
-                    <div class="card-body d-flex flex-column">
-                        <!-- Title -->
-                        <h5 class="card-title" th:text="${property.title}">Modern Loft</h5>
+              <div class="card-body d-flex flex-column">
+                <!-- Title -->
+                <h5 class="card-title" th:text="${property.title}">
+                  Modern Loft
+                </h5>
 
-                        <!-- Price -->
-                        <p class="card-text text-primary fw-bold fs-5">
-                            <i class="bi bi-currency-euro"></i>
-                            <span th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}">450,000</span>
-                        </p>
+                <!-- Price -->
+                <p class="card-text text-primary fw-bold fs-5">
+                  <i class="bi bi-currency-euro"></i>
+                  <span
+                    th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}"
+                  >450,000</span>
+                </p>
 
-                        <!-- Size -->
-                        <p class="card-text text-muted mb-2">
-                            <i class="bi bi-rulers me-1"></i>
-                            <span th:text="${property.sizeSqM + ' m²'}">85 m²</span>
-                        </p>
+                <!-- Size -->
+                <p class="card-text text-muted mb-2">
+                  <i class="bi bi-rulers me-1"></i>
+                  <span th:text="${property.sizeSqM + ' m²'}">85 m²</span>
+                </p>
 
-                        <!-- Type Badge -->
-                        <div class="mb-3">
-                            <span class="badge bg-secondary" th:text="#{|property.type.${property.propertyType}|}">APARTMENT</span>
-                            <span th:if="${property.available}"
-                                  class="badge bg-success ms-1"
-                                  th:text="#{properties.status.available}">Available</span>
-                            <span th:unless="${property.available}"
-                                  class="badge bg-danger ms-1"
-                                  th:text="#{properties.status.sold}">Sold</span>
-                        </div>
-
-                        <!-- View Details Button -->
-                        <a th:href="@{/properties/{id}(id=${property.id})}"
-                           class="btn btn-outline-primary mt-auto">
-                            <i class="bi bi-eye me-2"></i>
-                            <span th:text="#{properties.viewDetails}">View Details</span>
-                        </a>
-
-                        <!-- Delete shown only to ADMIN on list page; agents delete from detail page where ownership is checked -->
-                        <form sec:authorize="hasRole('ADMIN')"
-                              th:action="@{|/properties/${property.id}/delete|}" method="post"
-                              class="mt-2 d-inline">
-                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                    onclick="return confirm('Delete this property?');">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </form>
-                    </div>
+                <!-- Type Badge -->
+                <div class="mb-3">
+                  <span
+                    class="badge bg-secondary"
+                    th:text="#{|property.type.${property.propertyType}|}"
+                  >APARTMENT</span>
+                  <span
+                    th:if="${property.available}"
+                    class="badge bg-success ms-1"
+                    th:text="#{properties.status.available}"
+                  >Available</span>
+                  <span
+                    th:unless="${property.available}"
+                    class="badge bg-danger ms-1"
+                    th:text="#{properties.status.sold}"
+                  >Sold</span>
                 </div>
+
+                <!-- View Details Button -->
+                <a
+                  th:href="@{/properties/{id}(id=${property.id})}"
+                  class="btn btn-outline-primary mt-auto"
+                >
+                  <i class="bi bi-eye me-2"></i>
+                  <span th:text="#{properties.viewDetails}">View Details</span>
+                </a>
+
+                <!-- Delete shown only to ADMIN on list page; agents delete from detail page where ownership is checked -->
+                <form
+                  sec:authorize="hasRole('ADMIN')"
+                  th:action="@{|/properties/${property.id}/delete|}"
+                  method="post"
+                  class="mt-2 d-inline"
+                >
+                  <button
+                    type="submit"
+                    class="btn btn-sm btn-outline-danger"
+                    onclick="return confirm('Delete this property?')"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
             </div>
+          </div>
         </div>
 
         <!-- Item Count -->
         <div class="alert alert-info">
-            <i class="bi bi-info-circle me-2"></i>
-            <strong><span th:text="#{properties.table.count}">Total</span>: <span id="property-count" th:text="${#lists.size(properties)}">6</span></strong>
+          <i class="bi bi-info-circle me-2"></i>
+          <strong><span th:text="#{properties.table.count}">Total</span>: <span
+              id="property-count"
+              th:text="${#lists.size(properties)}"
+            >6</span></strong>
         </div>
-    </div>
+      </div>
 
-    <!-- Empty State -->
-    <div id="empty-state" th:if="${properties == null || properties.isEmpty()}"
-         class="text-center py-5">
-        <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
-        <h3 class="mt-3 text-muted" th:text="#{properties.empty}">No properties found</h3>
+      <!-- Empty State -->
+      <div
+        id="empty-state"
+        th:if="${properties == null || properties.isEmpty()}"
+        class="text-center py-5"
+      >
+        <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc"></i>
+        <h3 class="mt-3 text-muted" th:text="#{properties.empty}">
+          No properties found
+        </h3>
         <a th:href="@{/properties/add}" class="btn btn-primary mt-3">
-            <i class="bi bi-plus-circle me-2"></i>
-            <span th:text="#{properties.addFirst}">Add Property</span>
+          <i class="bi bi-plus-circle me-2"></i>
+          <span th:text="#{properties.addFirst}">Add Property</span>
         </a>
+      </div>
     </div>
-</div>
 
-<!-- Footer -->
-<footer th:replace="~{fragments :: footer}"></footer>
+    <!-- Footer -->
+    <footer th:replace="~{fragments :: footer}"></footer>
 
-<!-- Scripts -->
-<th:block th:replace="~{fragments :: scripts}"></th:block>
-<script src="/js/properties.js" defer></script>
-
-</body>
+    <!-- Scripts -->
+    <th:block th:replace="~{fragments :: scripts}"></th:block>
+    <script src="/js/bundle-properties.js" defer></script>
+  </body>
 </html>
