@@ -26,12 +26,16 @@ class PropertyServiceImplTest {
 
     @Mock
     private PropertyRepository propertyRepository;
+    @Mock
+    private AgentService agentService;
+    @Mock
+    private BuyerService buyerService;
 
     private PropertyServiceImpl propertyService;
 
     @BeforeEach
     void setUp() {
-        propertyService = new PropertyServiceImpl(propertyRepository);
+        propertyService = new PropertyServiceImpl(propertyRepository, agentService, buyerService);
     }
 
     @Test

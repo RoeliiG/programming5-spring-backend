@@ -30,8 +30,6 @@ public interface PropertyService {
     void savePropertyWithAssociations(Property property,
                                       List<Integer> agentIds,
                                       List<Integer> buyerIds,
-                                      AgentService agentService,
-                                      BuyerService buyerService,
                                       AppUser owner);
 
     List<Property> getPropertiesByAgentId(int agentId);

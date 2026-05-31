@@ -118,8 +118,7 @@ public class PropertyController {
         Property newProperty = propertyViewModel.toDomain();
 
         // Saves the property, links agents/buyers, and records the creator as owner.
-        propertyService.savePropertyWithAssociations(newProperty, agentIds, buyerIds,
-                agentService, buyerService, currentUser);
+        propertyService.savePropertyWithAssociations(newProperty, agentIds, buyerIds, currentUser);
 
         logger.info("Successfully added property: {}", newProperty.getTitle());
         redirectAttributes.addFlashAttribute("successMessage",

@@ -107,7 +107,8 @@ Test classes by category:
 | **API integration tests** | `PropertyApiIntegrationTest` |
 | **MVC integration tests** | `PropertyMvcIntegrationTest` |
 | **Role verification tests** | `PropertyAuthorizationTest` |
-| Service unit tests (Mockito) | `AgentServiceImplTest`, `BuyerServiceImplTest`, `PropertyServiceImplTest` |
+| **Mocking (unit) tests** | `PropertyRestControllerUnitTest` (controller, `@MockitoBean`); `PropertyServiceImplTest`, `AgentServiceImplTest`, `BuyerServiceImplTest` (service, `@Mock`) |
+| **`verify` tests** | `PropertyRestControllerUnitTest`, `PropertyServiceImplTest`, `AgentServiceImplTest` |
 
 ### Code coverage
 Run the suite with coverage in IntelliJ (**Run → Run 'All Tests' with Coverage**) to see which packages
@@ -116,6 +117,18 @@ and classes are exercised:
 ![Code coverage](images/coverage.png)
 
 > _Add the screenshot at `images/coverage.png` (package and class names must be visible)._
+
+### Continuous integration
+`.gitlab-ci.yml` defines a pipeline that runs on every push, with two stages:
+- **build** — `./gradlew --build-cache assemble`, pushes the Gradle build cache (`build`, `.gradle`).
+- **test** — `./gradlew check` against a `postgres:18-alpine` service. The Spring `test` profile reaches
+  it through `CI_DB_HOST_PORT=postgres:5432`; locally the same profile falls back to the Docker Compose DB
+  on `localhost:5051`. A JUnit report is published as a pipeline artifact.
+
+Test report of the latest successful pipeline: **[view report](REPLACE_WITH_GITLAB_PIPELINE_TEST_REPORT_URL)**
+
+> _Replace the link above with the URL of a recent green pipeline's test report on GitLab
+> (Pipeline → the `test` job → **Tests** tab)._
 
 ---
 

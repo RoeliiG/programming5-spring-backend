@@ -22,10 +22,16 @@ public class PropertyServiceImpl implements PropertyService {
     private static final Logger logger = LoggerFactory.getLogger(PropertyServiceImpl.class);
 
     private final PropertyRepository propertyRepository;
+    private final AgentService agentService;
+    private final BuyerService buyerService;
 
     @Autowired
-    public PropertyServiceImpl(PropertyRepository propertyRepository) {
+    public PropertyServiceImpl(PropertyRepository propertyRepository,
+                               AgentService agentService,
+                               BuyerService buyerService) {
         this.propertyRepository = propertyRepository;
+        this.agentService = agentService;
+        this.buyerService = buyerService;
         logger.info("PropertyServiceImpl initialized");
     }
 
@@ -122,8 +128,6 @@ public class PropertyServiceImpl implements PropertyService {
     public void savePropertyWithAssociations(Property property,
                                              List<Integer> agentIds,
                                              List<Integer> buyerIds,
-                                             AgentService agentService,
-                                             BuyerService buyerService,
                                              AppUser owner) {
         // Set the owner before saving
         property.setOwner(owner);
