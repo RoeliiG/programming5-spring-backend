@@ -137,7 +137,7 @@ DELETE http://localhost:8080/api/properties/99999 HTTP/1.1
 POST http://localhost:8080/login
 Content-Type: application/x-www-form-urlencoded
 
-username=admin&password=56c5522b-94e3-4a88-96c3-a383e83b0b1a
+username=admin&password=admin
 ###
 
 
