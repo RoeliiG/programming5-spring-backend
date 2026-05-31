@@ -16,6 +16,8 @@ public interface AgentService {
 
     void saveAgent(Agent agent);
 
+    Agent addAgent(Agent agent);
+
     List<Agent> getAgentsByPropertyId(int propertyId);
 
     void deleteAgent(int id);

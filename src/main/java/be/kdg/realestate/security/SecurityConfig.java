@@ -14,6 +14,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.config.Customizer;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @EnableWebSecurity
@@ -31,11 +34,18 @@ public class SecurityConfig {
     @Order(1)
     SecurityFilterChain apiSecurityFilterChain(final HttpSecurity security) throws Exception {
         return security.securityMatcher("/api/**")
+                // Allow the separate week-10 client (a different origin) to call the API.
+                .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+                        // CSRF off for this one endpoint so the separate client project can post without a token.
+                        // (Only POST exists for /api/agents besides the GET search, and GET isn't CSRF-checked.)
+                        .ignoringRequestMatchers("/api/agents"))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
+                        // permitAll so the separate client project (week 10) can create an agent without logging in.
+                        .requestMatchers(HttpMethod.POST, "/api/agents").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -69,5 +79,18 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login?logout")
                         .permitAll())
                 .build();
+    }
+
+    // CORS: only the week-10 client's dev-server origin may call /api/**.
+    @Bean
+    WebMvcConfigurer corsConfig() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(final CorsRegistry registry) {
+                registry.addMapping("/api/**")
+                        .allowedOrigins("http://localhost:9000")
+                        .allowedMethods("GET", "POST", "PATCH", "DELETE", "OPTIONS");
+            }
+        };
     }
 }

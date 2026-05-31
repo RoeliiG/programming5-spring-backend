@@ -97,6 +97,13 @@ public class AgentServiceImpl implements AgentService {
     }
 
     @Override
+    @Transactional
+    public Agent addAgent(Agent agent) {
+        saveAgent(agent);   // validates rating/experience and persists
+        return agent;       // the same instance now carries its generated id
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<Agent> getAgentsByPropertyId(int propertyId) {
         logger.debug("Fetching agents for property ID: {}", propertyId);
