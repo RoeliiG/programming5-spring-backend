@@ -12,6 +12,9 @@ import java.util.Optional;
 @Repository
 public interface AgentRepository extends JpaRepository<Agent, Integer> {
 
+    // Search by (partial, case-insensitive) name. An empty string matches everything.
+    List<Agent> findByNameContainingIgnoreCase(String name);
+
     @Query("SELECT DISTINCT a FROM Agent a JOIN a.propertyAgents pa WHERE pa.id.propertyId = :propertyId")
     List<Agent> findByPropertyId(@Param("propertyId") int propertyId);
 

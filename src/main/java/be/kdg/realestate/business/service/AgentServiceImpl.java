@@ -60,6 +60,13 @@ public class AgentServiceImpl implements AgentService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Agent> searchAgentsByName(String query) {
+        logger.debug("Searching agents by name: '{}'", query);
+        return agentRepository.findByNameContainingIgnoreCase(query == null ? "" : query);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Agent getAgentById(int id) {
         logger.debug("Fetching agent by ID: {}", id);
         return agentRepository.findById(id)

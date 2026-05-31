@@ -12,6 +12,8 @@ public interface AgentService {
 
     List<Agent> findAgentsByFilters(String namePart, Integer minExperience);
 
+    List<Agent> searchAgentsByName(String query);
+
     void saveAgent(Agent agent);
 
     List<Agent> getAgentsByPropertyId(int propertyId);
