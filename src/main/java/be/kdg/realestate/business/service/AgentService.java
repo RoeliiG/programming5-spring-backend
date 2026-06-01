@@ -2,6 +2,7 @@ package be.kdg.realestate.business.service;
 
 import be.kdg.realestate.business.domain.Agent;
 
+import java.io.InputStream;
 import java.util.List;
 
 public interface AgentService {
@@ -21,4 +22,7 @@ public interface AgentService {
     List<Agent> getAgentsByPropertyId(int propertyId);
 
     void deleteAgent(int id);
+
+    // Bulk-creates agents from a CSV stream on a background thread.
+    void importAgents(InputStream inputStream);
 }

@@ -1,16 +1,26 @@
 package be.kdg.realestate.business.service;
 
 import be.kdg.realestate.business.domain.Agent;
+import be.kdg.realestate.business.domain.Enums.AgentType;
 import be.kdg.realestate.exception.RealEstateException;
 import be.kdg.realestate.exception.ResourceNotFoundException;
 import be.kdg.realestate.repository.AgentRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Scanner;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -58,10 +68,14 @@ public class AgentServiceImpl implements AgentService {
         return result;
     }
 
+    // First call for a given query hits the DB and stores the result under that key in the
+    // "agentSearch" cache. Any later call with the same query is served from the cache and the
+    // method body (and the DB query) is skipped entirely.
     @Override
+    @Cacheable(value = "agentSearch", key = "#query")
     @Transactional(readOnly = true)
     public List<Agent> searchAgentsByName(String query) {
-        logger.debug("Searching agents by name: '{}'", query);
+        logger.debug("DB hit - searching agents by name: '{}'", query);
         return agentRepository.findByNameContainingIgnoreCase(query == null ? "" : query);
     }
 
@@ -76,7 +90,10 @@ public class AgentServiceImpl implements AgentService {
                 });
     }
 
+    // A new/updated agent can change the result of any search term, so clear the whole
+    // "agentSearch" cache. The next search rebuilds it from the DB with fresh data.
     @Override
+    @CacheEvict(value = "agentSearch", allEntries = true)
     @Transactional
     public void saveAgent(Agent agent) {
         logger.debug("Saving agent: {} (ID: {})", agent.getName(), agent.getId());
@@ -96,7 +113,11 @@ public class AgentServiceImpl implements AgentService {
         logger.info("Agent saved successfully: {}", agent.getName());
     }
 
+    // addAgent calls saveAgent on THIS same bean (self-invocation), which bypasses the Spring
+    // proxy - so saveAgent's @CacheEvict does NOT fire here. That is why addAgent needs its own
+    // @CacheEvict: the bulk CSV import and the REST controller both go through this method.
     @Override
+    @CacheEvict(value = "agentSearch", allEntries = true)
     @Transactional
     public Agent addAgent(Agent agent) {
         saveAgent(agent);   // validates rating/experience and persists
@@ -111,6 +132,7 @@ public class AgentServiceImpl implements AgentService {
     }
 
     @Override
+    @CacheEvict(value = "agentSearch", allEntries = true)
     @Transactional
     public void deleteAgent(int id) {
         logger.debug("Attempting to delete agent with ID: {}", id);
@@ -130,5 +152,70 @@ public class AgentServiceImpl implements AgentService {
 
         agentRepository.deleteById(id);
         logger.info("Agent with ID {} deleted successfully", id);
+    }
+
+    // @Async runs this on a separate thread (default executor), so the upload controller returns
+    // immediately. @CacheEvict clears the search cache once, after the whole import is done.
+    // addAgent is called on THIS bean (self-invocation), so its own @CacheEvict/@Transactional do
+    // not fire here - that is fine: this method has its own @CacheEvict, and the repository's save
+    // is transactional per row.
+    @Override
+    @Async
+    @CacheEvict(value = "agentSearch", allEntries = true)
+    public void importAgents(InputStream inputStream) {
+        logger.info("CSV import started on thread '{}'", Thread.currentThread().getName());
+
+        int created = 0;
+        int failed = 0;
+        boolean firstLine = true;
+
+        try (Scanner scanner = new Scanner(inputStream, StandardCharsets.UTF_8)) {
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine();
+                if (firstLine) {            // skip the header row
+                    firstLine = false;
+                    continue;
+                }
+                if (line.isBlank()) {
+                    continue;
+                }
+
+                try {
+                    addAgent(parseAgent(line));
+                    created++;
+                    artificialWaitingTime();   // simulate slow processing (remove in production)
+                } catch (Exception e) {
+                    failed++;
+                    logger.warn("Skipping invalid CSV line '{}': {}", line, e.getMessage());
+                }
+            }
+        }
+
+        logger.info("CSV import finished - {} agents created, {} lines skipped", created, failed);
+    }
+
+    // Expected columns: name,hireDate,yearsExperience,rating,agentType,active,photoUrl
+    private Agent parseAgent(String line) {
+        String[] f = line.split(",", -1);   // -1 keeps a trailing empty photoUrl field
+        if (f.length < 6) {
+            throw new IllegalArgumentException("expected at least 6 columns");
+        }
+        String name = f[0].trim();
+        LocalDate hireDate = LocalDate.parse(f[1].trim());
+        int yearsExperience = Integer.parseInt(f[2].trim());
+        double rating = Double.parseDouble(f[3].trim());
+        AgentType agentType = AgentType.valueOf(f[4].trim().toUpperCase());
+        boolean active = Boolean.parseBoolean(f[5].trim());
+        String photoUrl = f.length > 6 ? f[6].trim() : null;
+        return new Agent(0, name, hireDate, yearsExperience, rating, agentType, active, photoUrl);
+    }
+
+    private void artificialWaitingTime() {
+        try {
+            TimeUnit.MILLISECONDS.sleep(ThreadLocalRandom.current().nextInt(1000, 3000));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            logger.warn("CSV import sleep interrupted");
+        }
     }
 }

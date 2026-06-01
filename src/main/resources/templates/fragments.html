@@ -83,6 +83,11 @@
                     class="bi bi-person-plus me-2"
                   ></i>Add Agent</a>
               </li>
+              <li sec:authorize="hasRole('ADMIN')">
+                <a class="dropdown-item" th:href="@{/agents/upload}"><i
+                    class="bi bi-cloud-upload me-2"
+                  ></i>Bulk Upload Agents</a>
+              </li>
             </ul>
           </div>
         </div>

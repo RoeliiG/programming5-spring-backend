@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+  <head th:replace="~{fragments :: head}">
+    <title>Bulk Upload Agents</title>
+  </head>
+  <body class="d-flex flex-column h-100">
+    <nav th:replace="~{fragments :: navbar}"></nav>
+
+    <div class="container my-4">
+      <h1 class="mb-4">
+        <i class="bi bi-cloud-upload text-primary me-2"></i>
+        Bulk Upload Agents
+      </h1>
+
+      <!-- Flash messages -->
+      <div
+        th:if="${successMessage}"
+        class="alert alert-success alert-dismissible fade show"
+        role="alert"
+      >
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <div
+        th:if="${errorMessage}"
+        class="alert alert-warning alert-dismissible fade show"
+        role="alert"
+      >
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <p class="text-muted">
+                Upload a CSV file with one agent per line. Processing runs in the
+                background, so you get a response immediately.
+              </p>
+              <p class="text-muted small mb-4">
+                Columns:
+                <code>name,hireDate,yearsExperience,rating,agentType,active,photoUrl</code>
+                &mdash; first line is the header.
+              </p>
+
+              <form
+                th:action="@{/agents/upload}"
+                method="post"
+                enctype="multipart/form-data"
+              >
+                <div class="mb-3">
+                  <label for="file" class="form-label">CSV file</label>
+                  <input
+                    type="file"
+                    class="form-control"
+                    id="file"
+                    name="file"
+                    accept=".csv"
+                    required
+                  >
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  <i class="bi bi-upload me-2"></i>Upload
+                </button>
+                <a th:href="@{/agents}" class="btn btn-outline-secondary ms-2">
+                  <i class="bi bi-arrow-left me-2"></i>Back to Agents
+                </a>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer th:replace="~{fragments :: footer}"></footer>
+    <th:block th:replace="~{fragments :: scripts}"></th:block>
+  </body>
+</html>
