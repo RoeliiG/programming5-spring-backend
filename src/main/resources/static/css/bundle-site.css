@@ -13988,6 +13988,10 @@ body {
   margin-top: auto;
 }
 
+.home-icon {
+  font-size: 3rem;
+}
+
 .bg-primary.py-5 {
   position: relative;
   background-image: url("https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200");

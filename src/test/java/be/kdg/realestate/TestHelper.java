@@ -1,13 +1,13 @@
 package be.kdg.realestate;
 
-import be.kdg.realestate.business.domain.Agent;
-import be.kdg.realestate.business.domain.AppUser;
-import be.kdg.realestate.business.domain.Buyer;
-import be.kdg.realestate.business.domain.Property;
-import be.kdg.realestate.business.domain.Enums.AgentType;
-import be.kdg.realestate.business.domain.Enums.BuyerType;
-import be.kdg.realestate.business.domain.Enums.PropertyType;
-import be.kdg.realestate.business.domain.Enums.Role;
+import be.kdg.realestate.domain.Agent;
+import be.kdg.realestate.domain.AppUser;
+import be.kdg.realestate.domain.Buyer;
+import be.kdg.realestate.domain.Property;
+import be.kdg.realestate.domain.AgentType;
+import be.kdg.realestate.domain.BuyerType;
+import be.kdg.realestate.domain.PropertyType;
+import be.kdg.realestate.domain.Role;
 import be.kdg.realestate.repository.AgentRepository;
 import be.kdg.realestate.repository.AppUserRepository;
 import be.kdg.realestate.repository.BuyerRepository;

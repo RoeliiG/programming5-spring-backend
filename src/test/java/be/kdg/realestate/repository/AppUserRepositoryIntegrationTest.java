@@ -1,8 +1,8 @@
 package be.kdg.realestate.repository;
 
 import be.kdg.realestate.TestHelper;
-import be.kdg.realestate.business.domain.AppUser;
-import be.kdg.realestate.business.domain.Enums.Role;
+import be.kdg.realestate.domain.AppUser;
+import be.kdg.realestate.domain.Role;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

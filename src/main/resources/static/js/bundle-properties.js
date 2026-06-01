@@ -133,8 +133,8 @@ var __webpack_exports__ = {};
   !*** ./src/main/js/properties.js ***!
   \***********************************/
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var joi__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! joi */ "./node_modules/joi/dist/joi-browser.min.js");
-/* harmony import */ var dayjs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! dayjs */ "./node_modules/dayjs/dayjs.min.js");
+/* harmony import */ var dayjs__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! dayjs */ "./node_modules/dayjs/dayjs.min.js");
+/* harmony import */ var joi__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! joi */ "./node_modules/joi/dist/joi-browser.min.js");
 /* harmony import */ var _lib_csrf_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./lib/csrf.js */ "./src/main/js/lib/csrf.js");
 /* harmony import */ var _lib_dom_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./lib/dom.js */ "./src/main/js/lib/dom.js");
 
@@ -143,22 +143,22 @@ __webpack_require__.r(__webpack_exports__);
 
 
 // Client-side validation schema for the "add property" form (mirrors the server-side rules).
-const propertySchema = joi__WEBPACK_IMPORTED_MODULE_0__.object({
-  title: joi__WEBPACK_IMPORTED_MODULE_0__.string().trim().min(1).max(100).required().messages({
+const propertySchema = joi__WEBPACK_IMPORTED_MODULE_1__.object({
+  title: joi__WEBPACK_IMPORTED_MODULE_1__.string().trim().min(1).max(100).required().messages({
     "string.empty": "Title is required",
     "string.max": "Title must be at most 100 characters",
   }),
-  price: joi__WEBPACK_IMPORTED_MODULE_0__.number().positive().required().messages({
+  price: joi__WEBPACK_IMPORTED_MODULE_1__.number().positive().required().messages({
     "number.base": "Price is required",
     "number.positive": "Price must be greater than zero",
   }),
-  sizeSqM: joi__WEBPACK_IMPORTED_MODULE_0__.number().integer().positive().required().messages({
+  sizeSqM: joi__WEBPACK_IMPORTED_MODULE_1__.number().integer().positive().required().messages({
     "number.base": "Size is required",
     "number.positive": "Size must be greater than zero",
   }),
-  propertyType: joi__WEBPACK_IMPORTED_MODULE_0__.string().required().messages({ "string.empty": "Pick a property type" }),
-  available: joi__WEBPACK_IMPORTED_MODULE_0__.boolean(),
-  imageUrl: joi__WEBPACK_IMPORTED_MODULE_0__.string().allow("", null),
+  propertyType: joi__WEBPACK_IMPORTED_MODULE_1__.string().required().messages({ "string.empty": "Pick a property type" }),
+  available: joi__WEBPACK_IMPORTED_MODULE_1__.boolean(),
+  imageUrl: joi__WEBPACK_IMPORTED_MODULE_1__.string().allow("", null),
 });
 
 // Joi field name -> input id in the form
@@ -262,7 +262,7 @@ function addPropertyCard(property) {
   const availableBadge = property.available
     ? "<span class=\"badge bg-success ms-1\">Available</span>"
     : "<span class=\"badge bg-danger ms-1\">Sold</span>";
-  const listed = dayjs__WEBPACK_IMPORTED_MODULE_1__(property.listingDate).format("D MMM YYYY");
+  const listed = dayjs__WEBPACK_IMPORTED_MODULE_0__(property.listingDate).format("D MMM YYYY");
 
   col.innerHTML = `
     <div class="card h-100 shadow-sm">

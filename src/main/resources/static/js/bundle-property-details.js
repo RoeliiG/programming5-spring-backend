@@ -2078,7 +2078,9 @@ function showEditFeedback(type, message) {
       ${message}
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>`);
-  setTimeout(() => { container.innerHTML = ""; }, 5000);
+  setTimeout(() => {
+    container.innerHTML = "";
+  }, 5000);
 }
 
 function clearEditFeedback() {

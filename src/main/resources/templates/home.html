@@ -1,535 +1,132 @@
 <!DOCTYPE html>
-<html
-  xmlns:th="http://www.thymeleaf.org"
-  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
->
-  <head th:replace="~{fragments :: head}"></head>
-  <body style='margin: 0; padding: 0; font-family: "DM Sans", sans-serif; background: #fff; color: #0f172a'>
-    <!-- ══════════════════════════════
-     HERO (navbar floats on top as glass)
-══════════════════════════════ -->
-    <section style="position: relative; height: 100vh; min-height: 620px; overflow: hidden">
-      <!-- Background image -->
-      <div style='position: absolute; inset: 0; background: url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600&q=85") center/cover no-repeat'>
-      </div>
-      <!-- Gradient overlay -->
-      <div style="position: absolute; inset: 0; background: linear-gradient(to right, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.72) 50%, rgba(15, 23, 42, 0.18) 100%)">
-      </div>
+<html xmlns:th="http://www.thymeleaf.org" class="h-100">
+<head th:replace="~{fragments :: head}"></head>
+<body class="d-flex flex-column h-100">
 
-      <!-- ── GLASS NAVBAR (absolute, on top of image) ── -->
-      <nav style='position: absolute; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 2.5rem; background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-family: "DM Sans", sans-serif'>
-        <!-- Logo -->
-        <a
-          th:href="@{/}"
-          style='text-decoration: none; font-family: "Playfair Display", serif; font-style: italic; font-size: 1.2rem; color: #fff'
-        >
-          Luxe<strong style="color: #f59e0b; font-style: normal">Estate</strong>
-        </a>
+<!-- Navbar Fragment -->
+<nav th:replace="~{fragments :: navbar}"></nav>
+<!-- Hero Section -->
+<div class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3" th:text="#{home.title}">
+                    Real Estate Management System
+                </h1>
+                <p class="lead mb-4" th:text="#{home.subtitle}">
+                    Manage properties and agents efficiently
+                </p>
+                <div class="d-grid gap-2 d-md-flex">
 
-        <!-- Centre links (authenticated only) -->
-        <div
-          class="d-none d-lg-flex align-items-center gap-4"
-          sec:authorize="isAuthenticated()"
-        >
-          <a
-            th:href="@{/properties}"
-            style="color: rgba(255, 255, 255, 0.7); font-size: 0.83rem; text-decoration: none"
-          >
-            <i class="bi bi-building me-1"></i>Properties
-          </a>
-          <a
-            th:href="@{/agents}"
-            style="color: rgba(255, 255, 255, 0.7); font-size: 0.83rem; text-decoration: none"
-          >
-            <i class="bi bi-people me-1"></i>Agents
-          </a>
-          <a
-            th:href="@{/buyers}"
-            style="color: rgba(255, 255, 255, 0.7); font-size: 0.83rem; text-decoration: none"
-          >
-            <i class="bi bi-person-check me-1"></i>Buyers
-          </a>
-          <div class="dropdown" sec:authorize="hasAnyRole('AGENT','ADMIN')">
-            <a
-              href="#"
-              style="color: rgba(255, 255, 255, 0.7); font-size: 0.83rem; text-decoration: none"
-              class="dropdown-toggle"
-              data-bs-toggle="dropdown"
-            >
-              <i class="bi bi-plus-circle me-1"></i>Add New
-            </a>
-            <ul class="dropdown-menu dropdown-menu-dark">
-              <li>
-                <a class="dropdown-item" th:href="@{/properties/add}"><i
-                    class="bi bi-building-add me-2"
-                  ></i>Add Property</a>
-              </li>
-              <li>
-                <a class="dropdown-item" th:href="@{/agents/add}"><i
-                    class="bi bi-person-plus me-2"
-                  ></i>Add Agent</a>
-              </li>
-            </ul>
-          </div>
-        </div>
+                    <a th:href="@{/properties}" class="btn btn-warning btn-lg px-4">
+                        <i class="bi bi-building me-2"></i>
+                        <span th:text="#{home.viewProperties}">View Properties</span>
+                    </a>
 
-        <!-- Right side -->
-        <div class="d-flex align-items-center gap-2">
-          <a
-            th:href="@{/(lang='en')}"
-            style="color: rgba(255, 255, 255, 0.4); font-size: 0.75rem; text-decoration: none"
-          >EN</a>
-          <span style="color: rgba(255, 255, 255, 0.2)">|</span>
-          <a
-            th:href="@{/(lang='nl')}"
-            style="color: rgba(255, 255, 255, 0.4); font-size: 0.75rem; text-decoration: none"
-          >NL</a>
+                    <a th:href="@{/agents}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-people me-2"></i>
+                        <span th:text="#{home.viewAgents}">View Agents</span>
+                    </a>
 
-          <!-- Authenticated -->
-          <div
-            sec:authorize="isAuthenticated()"
-            class="d-flex align-items-center gap-2 ms-2"
-          >
-            <span style="color: rgba(255, 255, 255, 0.55); font-size: 0.78rem">
-              <i class="bi bi-person-circle me-1"></i>
-              <span sec:authentication="name"></span>
-              <span
-                class="badge ms-1"
-                style="background: #f59e0b; color: #000; font-size: 0.65rem"
-                sec:authentication="principal.role"
-              ></span>
-            </span>
-            <form th:action="@{/logout}" method="post" class="m-0">
-              <button
-                type="submit"
-                style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.7); font-size: 0.75rem; padding: 0.3rem 0.85rem; border-radius: 6px; cursor: pointer; backdrop-filter: blur(8px)"
-              >
-                <i class="bi bi-box-arrow-right me-1"></i>Logout
-              </button>
-            </form>
-          </div>
-
-          <!-- Not authenticated -->
-          <a
-            sec:authorize="!isAuthenticated()"
-            th:href="@{/login}"
-            style="background: #3b82f6; color: #fff; font-weight: 600; font-size: 0.78rem; padding: 0.4rem 1.1rem; border-radius: 7px; text-decoration: none; box-shadow: 0 3px 10px rgba(59, 130, 246, 0.4); margin-left: 0.5rem"
-          >
-            <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
-          </a>
-        </div>
-      </nav>
-
-      <!-- Hero text — vertically centred -->
-      <div style="position: relative; z-index: 2; height: 100%; display: flex; align-items: center; padding: 0 8%">
-        <div style="max-width: 520px">
-          <h1 style='font-family: "Playfair Display", serif; font-size: clamp(2.8rem, 5vw, 4.2rem); font-weight: 900; line-height: 1.04; color: #fff; margin-bottom: 1.1rem'>
-            Find Your<em
-              style="font-style: italic; color: #f59e0b; display: block"
-            >Dream Home</em>
-          </h1>
-          <p style="color: rgba(255, 255, 255, 0.58); font-size: 0.92rem; line-height: 1.8; max-width: 400px; margin-bottom: 2.2rem; font-weight: 300">
-            Discover exceptional properties in the most prestigious locations.
-            Your perfect home awaits with our curated collection of luxury
-            estates.
-          </p>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap">
-            <a
-              th:href="@{/properties}"
-              style="background: #3b82f6; color: #fff; font-weight: 600; font-size: 0.85rem; padding: 0.8rem 1.8rem; border-radius: 8px; text-decoration: none; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4)"
-            >
-              <i class="bi bi-building me-1"></i> Browse Listings
-            </a>
-            <a
-              th:href="@{/agents}"
-              style="background: rgba(255, 255, 255, 0.07); color: rgba(255, 255, 255, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.22); font-size: 0.85rem; padding: 0.8rem 1.8rem; border-radius: 8px; text-decoration: none; backdrop-filter: blur(8px)"
-            >
-              <i class="bi bi-people me-1"></i> Meet Our Agents
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Scroll hint -->
-      <div style="position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.4rem">
-        <span
-          style="font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.3)"
-        >Scroll</span>
-        <div style="width: 22px; height: 22px; border-right: 2px solid rgba(255, 255, 255, 0.25); border-bottom: 2px solid rgba(255, 255, 255, 0.25); transform: rotate(45deg)">
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════
-     STATS BAR
-══════════════════════════════ -->
-    <div style="display: flex; background: #fff; border-bottom: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06)">
-      <div style="flex: 1; text-align: center; padding: 1.4rem 1rem; border-right: 1px solid #e2e8f0">
-        <div style='font-family: "Playfair Display", serif; font-size: 2.2rem; font-weight: 700; color: #0f172a; line-height: 1'>
-          <span th:text="${propertyCount}">13</span><span style="color: #3b82f6"
-          >+</span>
-        </div>
-        <div style="font-size: 0.67rem; letter-spacing: 2px; text-transform: uppercase; color: #94a3b8; margin-top: 0.35rem; font-weight: 500">
-          Properties
-        </div>
-      </div>
-      <div style="flex: 1; text-align: center; padding: 1.4rem 1rem; border-right: 1px solid #e2e8f0">
-        <div style='font-family: "Playfair Display", serif; font-size: 2.2rem; font-weight: 700; color: #0f172a; line-height: 1'>
-          <span th:text="${agentCount}">10</span><span style="color: #3b82f6"
-          >+</span>
-        </div>
-        <div style="font-size: 0.67rem; letter-spacing: 2px; text-transform: uppercase; color: #94a3b8; margin-top: 0.35rem; font-weight: 500">
-          Expert Agents
-        </div>
-      </div>
-      <div style="flex: 1; text-align: center; padding: 1.4rem 1rem; border-right: 1px solid #e2e8f0">
-        <div style='font-family: "Playfair Display", serif; font-size: 2.2rem; font-weight: 700; color: #0f172a; line-height: 1'>
-          <span th:text="${buyerCount}">10</span><span style="color: #3b82f6"
-          >+</span>
-        </div>
-        <div style="font-size: 0.67rem; letter-spacing: 2px; text-transform: uppercase; color: #94a3b8; margin-top: 0.35rem; font-weight: 500">
-          Satisfied Buyers
-        </div>
-      </div>
-      <div style="flex: 1; text-align: center; padding: 1.4rem 1rem">
-        <div style='font-family: "Playfair Display", serif; font-size: 2.2rem; font-weight: 700; color: #0f172a; line-height: 1'>
-          5<span style="color: #f59e0b">★</span>
-        </div>
-        <div style="font-size: 0.67rem; letter-spacing: 2px; text-transform: uppercase; color: #94a3b8; margin-top: 0.35rem; font-weight: 500">
-          Avg Rating
-        </div>
-      </div>
-    </div>
-
-    <!-- ══════════════════════════════
-     FEATURED LISTINGS
-══════════════════════════════ -->
-    <section style="background: #f8fafc; padding: 4rem 2.5rem">
-      <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2rem">
-        <div>
-          <div style="font-size: 0.68rem; letter-spacing: 2.5px; text-transform: uppercase; color: #3b82f6; font-weight: 600; margin-bottom: 0.5rem">
-            Hand-Picked For You
-          </div>
-          <h2 style='font-family: "Playfair Display", serif; font-size: 2rem; font-weight: 700; color: #0f172a; line-height: 1.2'>
-            Featured <em style="font-style: italic; color: #f59e0b"
-            >Listings</em>
-          </h2>
-        </div>
-        <a
-          th:href="@{/properties}"
-          style="font-size: 0.8rem; color: #3b82f6; text-decoration: none; font-weight: 500; border-bottom: 1px solid rgba(59, 130, 246, 0.3); padding-bottom: 2px"
-        >
-          View all properties →
-        </a>
-      </div>
-
-      <!-- Carousel -->
-      <div style="position: relative">
-        <div
-          id="propCarousel"
-          style="display: flex; gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 0.5rem"
-        >
-          <div
-            th:each="prop : ${featuredProperties}"
-            style="min-width: 280px; flex-shrink: 0; scroll-snap-align: start; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05)"
-          >
-            <!-- Property image -->
-            <div th:style="'height:180px; background:url(' + (${prop.imageUrl} != null ? ${prop.imageUrl} : 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=600') + ') center/cover no-repeat; position:relative;'">
-              <span
-                th:if="${prop instanceof T(be.kdg.realestate.business.domain.LuxuryProperty)}"
-                style="position: absolute; top: 12px; left: 12px; background: #f59e0b; color: #000; font-size: 0.62rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 0.25rem 0.65rem; border-radius: 4px"
-              >Luxury</span>
-              <span
-                th:unless="${prop instanceof T(be.kdg.realestate.business.domain.LuxuryProperty)}"
-                style="position: absolute; top: 12px; left: 12px; background: #0f172a; color: #f59e0b; font-size: 0.62rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 0.25rem 0.65rem; border-radius: 4px"
-              >Standard</span>
-              <span
-                style='position: absolute; bottom: 12px; right: 12px; background: rgba(15, 23, 42, 0.85); color: #fff; backdrop-filter: blur(6px); font-size: 0.8rem; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 6px; font-family: "Playfair Display", serif'
-                th:text="'€' + ${#numbers.formatDecimal(prop.price, 0, 'COMMA', 0, 'POINT')}"
-              >€0</span>
+                </div>
             </div>
-
-            <div style="padding: 1.1rem 1.25rem">
-              <div
-                style='font-family: "Playfair Display", serif; font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.3rem'
-                th:text="${prop.title}"
-              >
-                Property Title
-              </div>
-              <div style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 0.75rem">
-                <i
-                  class="bi bi-geo-alt-fill"
-                  style="color: #3b82f6; margin-right: 3px"
-                ></i>
-                <span th:text="${prop.propertyType}">Type</span>
-              </div>
-              <div style="display: flex; gap: 1rem; font-size: 0.73rem; color: #64748b; border-top: 1px solid #f1f5f9; padding-top: 0.75rem">
-                <span><i
-                    class="bi bi-arrows-angle-expand"
-                    style="color: #94a3b8"
-                  ></i> <span th:text="${prop.sizeSqM}">0</span> m²</span>
-                <span><i class="bi bi-check-circle" style="color: #22c55e"></i>
-                  Available</span>
-              </div>
-              <a
-                th:href="@{/properties/{id}(id=${prop.id})}"
-                style="display: block; margin-top: 0.9rem; text-align: center; background: #3b82f6; color: #fff; font-weight: 600; font-size: 0.78rem; padding: 0.55rem; border-radius: 7px; text-decoration: none"
-              >
-                View Property
-              </a>
+            <div class="col-lg-6 d-none d-lg-block">
             </div>
-          </div>
         </div>
-
-        <!-- Arrow nav -->
-        <div style="display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.5rem">
-          <button
-            onclick="document.getElementById('propCarousel').scrollBy({
-  left: -300,
-  behavior: 'smooth',
-})"
-            style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #475569; font-size: 0.9rem"
-          >
-            <i class="bi bi-chevron-left"></i>
-          </button>
-          <button
-            onclick="document.getElementById('propCarousel').scrollBy({
-  left: 300,
-  behavior: 'smooth',
-})"
-            style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #475569; font-size: 0.9rem"
-          >
-            <i class="bi bi-chevron-right"></i>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════
-     AGENTS
-══════════════════════════════ -->
-    <section style="background: #fff; padding: 4rem 2.5rem; border-top: 1px solid #e2e8f0">
-      <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2rem">
-        <div>
-          <div style="font-size: 0.68rem; letter-spacing: 2.5px; text-transform: uppercase; color: #3b82f6; font-weight: 600; margin-bottom: 0.5rem">
-            The Team Behind The Deals
-          </div>
-          <h2 style='font-family: "Playfair Display", serif; font-size: 2rem; font-weight: 700; color: #0f172a; line-height: 1.2'>
-            Meet Our Expert <em style="font-style: italic; color: #f59e0b"
-            >Agents</em>
-          </h2>
-        </div>
-        <a
-          th:href="@{/agents}"
-          style="font-size: 0.8rem; color: #3b82f6; text-decoration: none; font-weight: 500; border-bottom: 1px solid rgba(59, 130, 246, 0.3); padding-bottom: 2px"
-        >
-          View all agents →
-        </a>
-      </div>
-
-      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem">
-        <div
-          th:each="agent : ${topAgents}"
-          style="text-align: center; padding: 1.75rem 1.25rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc"
-        >
-          <div th:style="'width:72px; height:72px; border-radius:50%; margin:0 auto 1rem; background:url(' + ${agent.photoUrl} + ') center/cover no-repeat; border:3px solid #e2e8f0;'">
-          </div>
-
-          <div
-            style='font-family: "Playfair Display", serif; font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 0.2rem'
-            th:text="${agent.name}"
-          >
-            Agent Name
-          </div>
-          <div
-            style="font-size: 0.68rem; letter-spacing: 1.5px; text-transform: uppercase; color: #3b82f6; font-weight: 600; margin-bottom: 0.75rem"
-            th:text="${agent.agentType}"
-          >
-            Type
-          </div>
-
-          <div style="display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 1rem">
-            <span style="font-size: 0.72rem; color: #64748b">
-              <i class="bi bi-star-fill" style="color: #f59e0b"></i>
-              <span th:text="${agent.rating}">4.9</span>
-            </span>
-            <span style="font-size: 0.72rem; color: #64748b">
-              <i class="bi bi-briefcase" style="color: #94a3b8"></i>
-              <span th:text="${agent.yearsExperience}">5</span>y exp
-            </span>
-          </div>
-
-          <a
-            th:href="@{/agents/{id}(id=${agent.id})}"
-            style="display: block; background: transparent; color: #3b82f6; border: 1.5px solid #bfdbfe; border-radius: 7px; font-size: 0.75rem; font-weight: 600; padding: 0.45rem 0.9rem; text-decoration: none"
-          >
-            View Profile
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════
-     WHY STRIP
-══════════════════════════════ -->
-    <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 1.6rem 2.5rem; display: flex; align-items: center; justify-content: center; gap: 3rem; flex-wrap: wrap">
-      <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: #475569">
-        <span
-          style="width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; flex-shrink: 0"
-        ></span> No hidden fees
-      </div>
-      <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: #475569">
-        <span
-          style="width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; flex-shrink: 0"
-        ></span> Dedicated support team
-      </div>
-      <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: #475569">
-        <span
-          style="width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; flex-shrink: 0"
-        ></span> All property types covered
-      </div>
-      <div style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: #475569">
-        <span
-          style="width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; flex-shrink: 0"
-        ></span> Luxury &amp; standard listings
-      </div>
     </div>
+</div>
 
-    <!-- ══════════════════════════════
-     FOOTER
-══════════════════════════════ -->
-    <footer style='background: #0f172a; color: rgba(255, 255, 255, 0.7); padding: 3.5rem 2.5rem 0; font-family: "DM Sans", sans-serif'>
-      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem">
-        <!-- Brand -->
-        <div>
-          <span
-            style='font-family: "Playfair Display", serif; font-style: italic; font-size: 1.3rem; color: #fff; display: block; margin-bottom: 0.75rem'
-          >
-            Luxe<strong style="color: #f59e0b; font-style: normal"
-            >Estate</strong>
-          </span>
-          <p style="font-size: 0.82rem; line-height: 1.75; color: rgba(255, 255, 255, 0.4); max-width: 240px">
-            Your trusted partner for premium residential and commercial real
-            estate.
-          </p>
-          <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem">
-            <span
-              style="width: 34px; height: 34px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.45); font-size: 0.9rem; cursor: pointer"
-            >
-              <i class="bi bi-linkedin"></i>
-            </span>
-            <span
-              style="width: 34px; height: 34px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.45); font-size: 0.9rem; cursor: pointer"
-            >
-              <i class="bi bi-instagram"></i>
-            </span>
-            <span
-              style="width: 34px; height: 34px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.45); font-size: 0.9rem; cursor: pointer"
-            >
-              <i class="bi bi-facebook"></i>
-            </span>
-          </div>
+<!-- Statistics -->
+<div class="container my-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-building text-primary home-icon"></i>
+                    <h2 class="display-4 fw-bold text-primary mt-3" th:text="${propertyCount}">6</h2>
+                    <p class="text-muted mb-0" th:text="#{home.stats.properties}">Properties</p>
+                </div>
+            </div>
         </div>
-
-        <!-- Properties -->
-        <div>
-          <h4 style="font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.3); margin-bottom: 1rem">
-            Properties
-          </h4>
-          <ul style="list-style: none; padding: 0">
-            <li style="margin-bottom: 0.55rem">
-              <a
-                th:href="@{/properties}"
-                style="font-size: 0.82rem; color: rgba(255, 255, 255, 0.5); text-decoration: none"
-              >All Listings</a>
-            </li>
-            <li style="margin-bottom: 0.55rem">
-              <a
-                th:href="@{/properties}"
-                style="font-size: 0.82rem; color: rgba(255, 255, 255, 0.5); text-decoration: none"
-              >Luxury Properties</a>
-            </li>
-            <li style="margin-bottom: 0.55rem">
-              <a
-                th:href="@{/properties}"
-                style="font-size: 0.82rem; color: rgba(255, 255, 255, 0.5); text-decoration: none"
-              >Apartments</a>
-            </li>
-            <li style="margin-bottom: 0.55rem">
-              <a
-                th:href="@{/properties}"
-                style="font-size: 0.82rem; color: rgba(255, 255, 255, 0.5); text-decoration: none"
-              >Houses &amp; Villas</a>
-            </li>
-          </ul>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-people text-success home-icon"></i>
+                    <h2 class="display-4 fw-bold text-success mt-3" th:text="${agentCount}">5</h2>
+                    <p class="text-muted mb-0" th:text="#{home.stats.agents}">Agents</p>
+                </div>
+            </div>
         </div>
-
-        <!-- Company -->
-        <div>
-          <h4 style="font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.3); margin-bottom: 1rem">
-            Company
-          </h4>
-          <ul style="list-style: none; padding: 0">
-            <li style="margin-bottom: 0.55rem">
-              <a
-                th:href="@{/agents}"
-                style="font-size: 0.82rem; color: rgba(255, 255, 255, 0.5); text-decoration: none"
-              >Our Agents</a>
-            </li>
-            <li style="margin-bottom: 0.55rem">
-              <a
-                th:href="@{/login}"
-                style="font-size: 0.82rem; color: rgba(255, 255, 255, 0.5); text-decoration: none"
-              >Sign In</a>
-            </li>
-          </ul>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <i class="bi bi-cart-check text-warning home-icon"></i>
+                    <h2 class="display-4 fw-bold text-warning mt-3" th:text="${buyerCount}">5</h2>
+                    <p class="text-muted mb-0" th:text="#{home.stats.buyers}">Buyers</p>
+                </div>
+            </div>
         </div>
+    </div>
+</div>
 
-        <!-- Contact -->
-        <div>
-          <h4 style="font-size: 0.7rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.3); margin-bottom: 1rem">
-            Contact
-          </h4>
-          <ul style="list-style: none; padding: 0">
-            <li style="margin-bottom: 0.55rem; font-size: 0.82rem; color: rgba(255, 255, 255, 0.5)">
-              <i
-                class="bi bi-geo-alt"
-                style="color: #3b82f6; margin-right: 5px"
-              ></i>Antwerp, Belgium
-            </li>
-            <li style="margin-bottom: 0.55rem; font-size: 0.82rem; color: rgba(255, 255, 255, 0.5)">
-              <i
-                class="bi bi-envelope"
-                style="color: #3b82f6; margin-right: 5px"
-              ></i>hello@luxeestate.be
-            </li>
-            <li style="font-size: 0.82rem; color: rgba(255, 255, 255, 0.5)">
-              <i
-                class="bi bi-telephone"
-                style="color: #3b82f6; margin-right: 5px"
-              ></i>+32 3 000 0000
-            </li>
-          </ul>
+<!-- Features -->
+<div class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center mb-5" th:text="#{home.features}">Our Features</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-search text-primary home-icon"></i>
+                        <h5 class="card-title mt-3" th:text="#{home.feature1.title}">Browse Properties</h5>
+                        <p class="card-text text-muted" th:text="#{home.feature1.text}">
+                            View all available properties
+                        </p>
+                        <a th:href="@{/properties}" class="btn btn-primary">
+                            <span th:text="#{home.feature1.button}">Go to Properties</span>
+                            <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-person-badge text-success home-icon"></i>
+                        <h5 class="card-title mt-3" th:text="#{home.feature2.title}">Meet Agents</h5>
+                        <p class="card-text text-muted" th:text="#{home.feature2.text}">
+                            View all our agents
+                        </p>
+                        <a th:href="@{/agents}" class="btn btn-success">
+                            <span th:text="#{home.feature2.button}">Go to Agents</span>
+                            <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-plus-circle text-warning home-icon"></i>
+                        <h5 class="card-title mt-3" th:text="#{home.feature3.title}">Add New</h5>
+                        <p class="card-text text-muted" th:text="#{home.feature3.text}">
+                            Add properties and agents
+                        </p>
+                        <a th:href="@{/properties/add}" class="btn btn-warning">
+                            <span th:text="#{home.feature3.button}">Add Property</span>
+                            <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
+    </div>
+</div>
 
-      <div style="border-top: 1px solid rgba(255, 255, 255, 0.07); padding: 1.2rem 0; display: flex; align-items: center; justify-content: space-between">
-        <p style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.25)">
-          © 2026 LuxeEstate. All rights reserved.
-        </p>
-        <div style="display: flex; gap: 1.5rem">
-          <a
-            href="#"
-            style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.25); text-decoration: none"
-          >Privacy Policy</a>
-          <a
-            href="#"
-            style="font-size: 0.72rem; color: rgba(255, 255, 255, 0.25); text-decoration: none"
-          >Terms of Use</a>
-        </div>
-      </div>
-    </footer>
+<!-- Footer -->
+<footer th:replace="~{fragments :: footer}"></footer>
+<!-- Scripts -->
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
 
-    <th:block th:replace="~{fragments :: scripts}"></th:block>
-  </body>
 </html>

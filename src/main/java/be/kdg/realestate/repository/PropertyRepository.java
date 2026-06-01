@@ -1,7 +1,7 @@
 package be.kdg.realestate.repository;
 
-import be.kdg.realestate.business.domain.Property;
-import be.kdg.realestate.business.domain.Enums.PropertyType;
+import be.kdg.realestate.domain.Property;
+import be.kdg.realestate.domain.PropertyType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+// Property persistence: type/price filters, the agent/buyer links, and JOIN FETCH detail queries.
 @Repository
 public interface PropertyRepository extends JpaRepository<Property, Integer> {
 

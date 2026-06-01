@@ -1,6 +1,6 @@
 package be.kdg.realestate.repository;
 
-import be.kdg.realestate.business.domain.Buyer;
+import be.kdg.realestate.domain.Buyer;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+// Buyer persistence, including the buyers of a property and a JOIN FETCH for the delete check.
 @Repository
 public interface BuyerRepository extends JpaRepository<Buyer, Integer> {
 

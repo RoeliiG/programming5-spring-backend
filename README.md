@@ -129,8 +129,8 @@ Test classes by category:
 | **API integration tests**    | `PropertyApiIntegrationTest`                                                                                                                                |
 | **MVC integration tests**    | `PropertyMvcIntegrationTest`                                                                                                                                |
 | **Role verification tests**  | `PropertyAuthorizationTest`                                                                                                                                 |
-| **Mocking (unit) tests**     | `PropertyRestControllerUnitTest` (controller, `@MockitoBean`); `PropertyServiceImplTest`, `AgentServiceImplTest`, `BuyerServiceImplTest` (service, `@Mock`) |
-| **`verify` tests**           | `PropertyRestControllerUnitTest`, `PropertyServiceImplTest`, `AgentServiceImplTest`                                                                         |
+| **Mocking (unit) tests**     | `PropertyRestControllerUnitTest` (controller, `@MockitoBean`); `PropertyServiceTest`, `AgentServiceTest`, `BuyerServiceTest` (service, `@Mock`) |
+| **`verify` tests**           | `PropertyRestControllerUnitTest`, `PropertyServiceTest`, `AgentServiceTest`                                                                         |
 
 ### Code coverage
 
@@ -139,7 +139,6 @@ and classes are exercised:
 
 ![Code coverage](images/coverage.png)
 
-> _Add the screenshot at `images/coverage.png` (package and class names must be visible)._
 
 ### Continuous integration
 
@@ -161,18 +160,21 @@ Test report of the latest successful pipeline: **[view report](https://gitlab.co
 src/
 ├── main/
 │   ├── java/be/kdg/realestate/
-│   │   ├── business/domain/        # JPA entities & enums
-│   │   ├── business/service/       # Service interfaces & implementations
+│   │   ├── domain/                 # JPA entities, enums, join entities
+│   │   │   └── exception/          # Custom exceptions
+│   │   ├── service/                # Services (concrete classes, no interfaces)
 │   │   ├── repository/             # Spring Data JPA repositories
-│   │   ├── presentation/           # Controllers, ViewModels, Converters, DTOs, Mappers
-│   │   └── exception/              # Custom exceptions & global handler
+│   │   ├── controller/             # MVC controllers (+ viewmodel, global error handler)
+│   │   ├── webapi/                 # REST controllers (+ dto, MapStruct mappers)
+│   │   ├── security/               # Spring Security config, login, user details
+│   │   └── config/                 # Web MVC config + converters
 │   └── resources/
 │       ├── application.properties
 │       ├── templates/              # Thymeleaf HTML templates
+│       ├── sample-data/agents.csv  # Sample CSV for the bulk upload
 │       └── sql/data.sql            # Seed data
 └── test/
-    └── java/be/kdg/realestate/
-        └── business/service/       # Unit tests (JUnit 5 + Mockito)
+    └── java/be/kdg/realestate/     # JUnit 5 + Mockito; @SpringBootTest integration tests
 ```
 
 ---
@@ -317,7 +319,7 @@ Content-Type: application/json
 }
 ```
 
-### Updating a property - OK (200) — update price and availability
+### Updating a property - OK (200) - update price and availability
 
 **Request:**
 
@@ -562,3 +564,30 @@ with Sass in `src/main/scss/site.scss` (variables, nesting and a mixin), which a
 | [dompurify](https://www.npmjs.com/package/dompurify) | Sanitizes HTML before it is inserted via `innerHTML` | `src/main/js/property-details.js` | Open any property detail page → the agents list runs through it    |
 
 (Plus `bootstrap` and `bootstrap-icons` for styling and icons.)
+
+## Week 12 — Async upload & caching
+
+### Asynchronous CSV upload (admin only)
+
+An admin can bulk-create agents from a CSV file at **`/agents/upload`** (also in the navbar "Add New" dropdown).
+The controller opens the file stream on the request thread and hands it to an `@Async` service method, then
+returns immediately — the browser never waits for the import to finish.
+
+- **Upload page:** `AgentUploadController` → `templates/agents/upload.html`. Admin-only via
+  `@PreAuthorize("hasRole('ADMIN')")` on the controller.
+- **Background work:** `AgentService.importAgents(InputStream)` is `@Async`, so it runs on a separate thread.
+  `@EnableAsync` is on `RealEstateV2App`. A random `sleep` per row simulates slow processing.
+- **Sample file:** `src/main/resources/sample-data/agents.csv` — one agent per line, semicolon-separated:
+  `name;agentType;hireDate;yearsExperience;rating;active;photoUrl` (lines starting with `#` are ignored).
+- **Why pass the stream, not the `MultipartFile`?** The upload's temp file is cleaned up once the request
+  returns, so the stream is opened on the request thread before the background thread reads it.
+
+### Search with caching
+
+Agent search (`AgentService.searchAgentsByName`) is annotated `@Cacheable("agentSearch")`, so a repeated search
+for the same term is served from the cache instead of querying the database again. The single-record writes
+(`saveAgent`, `addAgent`, `deleteAgent`) carry `@CacheEvict(allEntries = true)` so the search never returns
+stale data. The bulk `importAgents` runs on another thread and creates agents via self-invocation, where a
+declarative `@CacheEvict` does not fire, so it clears the `agentSearch` cache explicitly through the
+`CacheManager` once the import finishes. `@EnableCaching` is on `RealEstateV2App`; Spring Boot auto-configures
+a simple in-memory cache manager.

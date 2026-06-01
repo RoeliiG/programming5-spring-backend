@@ -1,6 +1,6 @@
 package be.kdg.realestate.repository;
 
-import be.kdg.realestate.business.domain.Agent;
+import be.kdg.realestate.domain.Agent;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+// Agent persistence plus name search and JOIN FETCH queries for the detail and delete paths.
 @Repository
 public interface AgentRepository extends JpaRepository<Agent, Integer> {
 

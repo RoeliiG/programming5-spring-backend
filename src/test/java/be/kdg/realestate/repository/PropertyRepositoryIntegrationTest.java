@@ -1,10 +1,10 @@
 package be.kdg.realestate.repository;
 
 import be.kdg.realestate.TestHelper;
-import be.kdg.realestate.business.domain.Agent;
-import be.kdg.realestate.business.domain.AppUser;
-import be.kdg.realestate.business.domain.Property;
-import be.kdg.realestate.business.domain.Enums.Role;
+import be.kdg.realestate.domain.Agent;
+import be.kdg.realestate.domain.AppUser;
+import be.kdg.realestate.domain.Property;
+import be.kdg.realestate.domain.Role;
 import org.hibernate.Hibernate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

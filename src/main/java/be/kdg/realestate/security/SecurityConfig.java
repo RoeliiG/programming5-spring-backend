@@ -18,6 +18,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+// Two security filter chains: a stateless one for /api/** and a form-login one for the web pages.
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity

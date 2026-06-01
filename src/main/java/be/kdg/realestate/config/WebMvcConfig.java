@@ -10,6 +10,7 @@ import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 import java.util.Locale;
 
+// Web MVC configuration: session-based locale resolver and the ?lang= language switch.
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 
